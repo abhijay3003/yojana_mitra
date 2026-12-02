@@ -20,7 +20,7 @@ SPECS: List[Dict[str, str]] = [
         "id": "N1_embedder_ft",
         "title": "N1: Multilingual Embedder Fine-Tuning (intfloat/multilingual-e5-small / BGE-M3 Head)",
         "base_model": "intfloat/multilingual-e5-small",
-        "dataset": "3,000+ synthetic multilingual query-scheme pairs (20% human-verified via data/gold/verify.csv)",
+        "dataset": "3,000+ synthetic multilingual query-scheme pairs (59-row audit queue in data/gold/verify.csv, currently PENDING human review)",
         "loss": "MultipleNegativesRankingLoss (sentence-transformers==3.3.1)",
         "target": "Hit@5 gain >= +10 points over zero-shot base on data/gold/questions_100.jsonl",
         "hf_repo": "yojana-mitra/multilingual-e5-welfare-v1",

@@ -233,7 +233,7 @@ export const FieldWorkerAndIvrView: React.FC<Props> = ({ profile }) => {
           Field-Worker Batch Mode, Proactive Alerts &amp; Voice IVR (F4, F5, P8)
         </h2>
         <p className="text-xs text-slate-500">
-          Screen 50 rural families in one batch CSV, match daily scheme diff updates to saved profiles, and test the Exotel/Twilio missed-call IVR webhook.
+          Screen 50 rural families in one batch CSV, match daily scheme diff updates to saved profiles, and test the multilingual voice-tree IVR flow using browser voice + Gemini only (no external telecom keys needed).
         </p>
       </div>
 
@@ -333,7 +333,7 @@ export const FieldWorkerAndIvrView: React.FC<Props> = ({ profile }) => {
           <div>
             <h3 className="text-sm font-semibold text-slate-900">Missed-Call IVR &amp; Voice Copilot (P8)</h3>
             <p className="text-xs text-slate-500">
-              Simulates Exotel/Twilio callback: missed call → DTMF language menu (1–5) → Indic ASR query → deterministic voice answer + SMS.
+              Self-contained voice-tree flow: DTMF language menu (1–5) → browser speech / Gemini voice query → deterministic spoken answer + WhatsApp share.
             </p>
           </div>
 

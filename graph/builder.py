@@ -100,14 +100,16 @@ def build_knowledge_graph(schemes: List[Dict[str, Any]]) -> WelfareKnowledgeGrap
             g.add_node(doc_id, "Document", doc)
             g.add_edge(sid, doc_id, "requires_document")
 
-        # Eligibility category/occupation predicates
+        # Eligibility category/occupation predicates (including disjunctive any_of clauses)
         for rule in s.get("rules", []):
-            if rule["field"] in ("category", "occupation", "gender"):
-                vals = rule["value"] if isinstance(rule["value"], list) else [rule["value"]]
-                for v in vals:
-                    cat_id = f"beneficiary:{rule['field']}={v}"
-                    g.add_node(cat_id, "BeneficiaryCategory", f"{rule['field']}: {v}")
-                    g.add_edge(sid, cat_id, "eligible_if")
+            clauses = rule.get("any_of", [rule])
+            for clause in clauses:
+                if clause.get("field") in ("category", "occupation", "gender"):
+                    vals = clause["value"] if isinstance(clause["value"], list) else [clause["value"]]
+                    for v in vals:
+                        cat_id = f"beneficiary:{clause['field']}={v}"
+                        g.add_node(cat_id, "BeneficiaryCategory", f"{clause['field']}: {v}")
+                        g.add_edge(sid, cat_id, "eligible_if")
 
     # Second pass: inter-scheme edges
     for s in schemes:

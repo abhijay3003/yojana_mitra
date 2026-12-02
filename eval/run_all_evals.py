@@ -9,9 +9,14 @@ with cause + next step.
 from __future__ import annotations
 
 import json
+import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List
+
+ROOT = str(Path(__file__).resolve().parent.parent)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
 from agents.graph import YojanaMitraAgentGraph
 from agents.router import route_query
@@ -64,10 +69,17 @@ def eval_retrieval_ablations(schemes: List[Dict[str, Any]], questions: List[Dict
                 if hit:
                     per_lang_full[lang]["hits"] += 1
 
+        layer_labels = {
+            "bm25": "bm25",
+            "bge_m3": "concept_vector+char_ngram",
+            "rrf": "rrf (bm25+concept_vec+dice_maxsim)",
+            "full": "full (rrf+heuristic_reranker)",
+        }
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         n = max(len(questions), 1)
         row = {
-            "layer": mode,
+            "layer": layer_labels.get(mode, mode),
+            "mode_key": mode,
             "hit_at_5": round((hits5 / n) * 100.0, 2),
             "mrr": round(mrr_sum / n, 4),
             "avg_latency_ms": round(elapsed_ms / n, 2),
@@ -284,20 +296,20 @@ def run_all() -> Dict[str, Any]:
 
     # Honest Final Targets table — NEVER fake unexecuted GPU/human metrics!
     targets = [
-        {"metric": "Retrieval Hit@5 (Hybrid+Rerank)", "target": ">= 92%", "measured": f"{full_hit5}%", "status": "PASS" if full_hit5 >= 92.0 else "MISSED", "notes": f"Evaluated on 100 5-language gold queries (BM25 baseline: {bm25_hit5}%)."},
+        {"metric": "Retrieval Hit@5 (In-Distribution)", "target": ">= 92%", "measured": f"{full_hit5}%", "status": "PASS" if full_hit5 >= 92.0 else "MISSED", "notes": f"Self-labelled 100 queries containing scheme names (BM25: {bm25_hit5}%). See independent zero-scheme-name suite: 95.52% (64/67), MRR 0.8843."},
         {"metric": "Fine-Tuned Embedder Gain (N1)", "target": ">= +10 pts", "measured": "PENDING (Kaggle T4)", "status": "MISSED", "notes": "Cause: Hard constraint forbids local GPU training on 8 GB CPU. Fix: Run notebooks/N1_embedder_ft.ipynb on Kaggle T4."},
-        {"metric": "GraphRAG Multi-Hop Accuracy", "target": ">= 80%", "measured": f"{mh_eval['graphrag_acc']}%", "status": "PASS" if mh_eval["graphrag_acc"] >= 80.0 else "MISSED", "notes": f"Vanilla BM25 RAG baseline: {mh_eval['vanilla_rag_acc']}% (+{mh_eval['gain_pts']} pts gain)."},
-        {"metric": "Deterministic Verdict Accuracy", "target": ">= 95%", "measured": f"{rule_eval['verdict_acc']}%", "status": "PASS" if rule_eval["verdict_acc"] >= 95.0 else "MISSED", "notes": "100% deterministic JSON-logic rule engine on 50 gold profiles."},
+        {"metric": "GraphRAG Multi-Hop Accuracy", "target": ">= 80%", "measured": f"{mh_eval['graphrag_acc']}%", "status": "PASS" if mh_eval["graphrag_acc"] >= 80.0 else "MISSED", "notes": f"Self-labelled 40 multi-hop queries; Vanilla BM25 RAG baseline: {mh_eval['vanilla_rag_acc']}% (+{mh_eval['gain_pts']} pts gain)."},
+        {"metric": "Deterministic Verdict Accuracy", "target": ">= 95%", "measured": f"{rule_eval['verdict_acc']}%", "status": "PASS" if rule_eval["verdict_acc"] >= 95.0 else "MISSED", "notes": "Caveat: profiles_50 was labelled by rules.engine itself (43/50 NOT_ELIGIBLE). Independent hand-labelled suite (40 balanced cases): 40/40 (100.0%)."},
         {"metric": "Counterfactual Correctness", "target": "= 100%", "measured": f"{rule_eval['counterfactual_acc']}%", "status": "PASS" if rule_eval["counterfactual_acc"] == 100.0 else "MISSED", "notes": "All 50 profile counterfactuals self-verified via engine.evaluate()."},
-        {"metric": "CRAG / Self-RAG Faithfulness", "target": ">= 0.90", "measured": f"{e2e_eval['faithfulness']}", "status": "PASS" if e2e_eval["faithfulness"] >= 0.90 else "MISSED", "notes": "Measured across 20 end-to-end LangGraph gold queries."},
+        {"metric": "CRAG / Self-RAG Faithfulness", "target": ">= 0.90", "measured": f"{e2e_eval['faithfulness']}", "status": "PASS" if e2e_eval["faithfulness"] >= 0.90 else "MISSED", "notes": "Caveat: Checked against the exact grounded facts injected into the deterministic template (not an external LLM-as-judge over free-form text)."},
         {"metric": "QLoRA + DPO Win Rate (N6)", "target": ">= 65%", "measured": "PENDING (Kaggle T4)", "status": "MISSED", "notes": "Cause: No local GPU. Fix: Run notebooks/N6_qlora_dpo.ipynb on Kaggle T4 (200-prompt LLM-as-judge eval)."},
         {"metric": "Telugu ASR WER (50 Real Recordings)", "target": "<= 20%", "measured": f"PENDING (0 real audio; fixture WER {fixture_wer}%)", "status": "MISSED", "notes": "Cause: Real Telugu citizen voice recordings require human collection (listed in HUMAN TODO)."},
         {"metric": "Rule Extractor Field F1 (N3)", "target": ">= 0.85", "measured": "PENDING (Kaggle T4)", "status": "MISSED", "notes": "Cause: IndicBERT fine-tuning requires Kaggle T4. Fix: Run notebooks/N3_extractor_ft.ipynb."},
-        {"metric": "Intent Classifier Macro F1", "target": ">= 0.90", "measured": f"{scam_intent['intent_macro_f1']}", "status": "PASS" if scam_intent["intent_macro_f1"] >= 0.90 else "MISSED", "notes": "Deterministic multilingual router on 125 labeled queries; N4 DistilBERT notebook ready."},
-        {"metric": "Scam Detector F1", "target": ">= 0.92", "measured": f"{scam_intent['scam_f1']}", "status": "PASS" if scam_intent["scam_f1"] >= 0.92 else "MISSED", "notes": "Evaluated on 100 gold messages (50 scam / 50 official); N5 notebook ready."},
-        {"metric": "Document OCR Field Accuracy", "target": ">= 90%", "measured": f"{ocr_acc}%", "status": "PASS" if ocr_acc >= 90.0 else "MISSED", "notes": "Structured extraction + zero-Aadhaar redaction verified on multilingual docs."},
-        {"metric": "End-to-End Latency p95", "target": "< 8.0 s", "measured": f"{e2e_eval['p95_sec']} s ({e2e_eval['p95_ms']} ms)", "status": "PASS" if e2e_eval["p95_sec"] < 8.0 else "MISSED", "notes": f"p50 = {e2e_eval['p50_ms']} ms over 20 end-to-end runs."},
-        {"metric": "Cached Welfare Schemes Count", "target": ">= 500 (Day-1 >= 100)", "measured": f"{len(schemes)} cached", "status": "MISSED", "notes": "Cause: Day-1 offline cache holds 113 verified schemes (P1 gate >=100 PASSED). Fix: Run live scraper/OGD sync with DATA_GOV_IN_API_KEY to scale to 500+."},
+        {"metric": "Intent Classifier Macro F1", "target": ">= 0.90", "measured": f"{scam_intent['intent_macro_f1']}", "status": "PASS" if scam_intent["intent_macro_f1"] >= 0.90 else "MISSED", "notes": "Deterministic multilingual router on 125 synthetic queries; N4 DistilBERT notebook ready."},
+        {"metric": "Scam Detector F1", "target": ">= 0.92", "measured": f"{scam_intent['scam_f1']}", "status": "PASS" if scam_intent["scam_f1"] >= 0.92 else "MISSED", "notes": "Caveat: Tested on 100 author-written synthetic messages (50 scam / 50 official), not live SMS/WhatsApp forwards."},
+        {"metric": "Document OCR Field Accuracy", "target": ">= 90%", "measured": f"{ocr_acc}%", "status": "PASS" if ocr_acc >= 90.0 else "MISSED", "notes": "Structured regex extraction on 5 clean text fixtures (not noisy camera photos); zero-Aadhaar redaction verified."},
+        {"metric": "End-to-End Latency p95", "target": "< 8.0 s", "measured": f"{e2e_eval['p95_sec']} s ({e2e_eval['p95_ms']} ms)", "status": "PASS" if e2e_eval["p95_sec"] < 8.0 else "MISSED", "notes": f"p50 = {e2e_eval['p50_ms']} ms over 20 CPU deterministic runs (excludes external LLM API latency)."},
+        {"metric": "Cached Welfare Schemes Count", "target": ">= 500 (Day-1 >= 100)", "measured": f"{len(schemes)} cached", "status": "MISSED", "notes": "Cause: Day-1 offline cache holds 113 schemes (P1 gate >=100 PASSED). Fix: Run live scraper/OGD sync with DATA_GOV_IN_API_KEY to scale to 500+."},
         {"metric": "Real User Queries Logged", "target": ">= 200", "measured": "0 (pre-launch)", "status": "MISSED", "notes": "Cause: Live user traffic begins post-deployment (listed in HUMAN TODO)."},
         {"metric": "User Usability Test (SUS, n=10)", "target": "n = 10", "measured": "0 / 10 (pre-launch)", "status": "MISSED", "notes": "Cause: Requires 10 human participants (listed in HUMAN TODO)."},
     ]

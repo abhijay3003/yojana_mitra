@@ -71,7 +71,7 @@ def predict_rejection_risk(
     income = profile.get("income")
     if isinstance(income, (int, float)):
         for r in scheme.get("rules", []):
-            if r["field"] == "income" and r["op"] in ("<=", "<"):
+            if r.get("field") == "income" and r.get("op") in ("<=", "<"):
                 cap = float(r["value"])
                 if 0.85 * cap <= float(income) <= cap:
                     logit += 0.55

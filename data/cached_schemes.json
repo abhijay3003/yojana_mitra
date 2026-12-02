@@ -1470,13 +1470,35 @@
         "label": "Age >= 18 years"
       },
       {
-        "field": "category",
+        "any_of": [
+          {
+            "field": "category",
+            "op": "in",
+            "value": [
+              "SC",
+              "ST"
+            ],
+            "label": "SC or ST entrepreneur"
+          },
+          {
+            "field": "gender",
+            "op": "==",
+            "value": "Female",
+            "label": "Female entrepreneur"
+          }
+        ],
+        "label": "SC/ST or Female entrepreneur"
+      },
+      {
+        "field": "occupation",
         "op": "in",
         "value": [
-          "SC",
-          "ST"
+          "Self-Employed",
+          "Farmer",
+          "Artisan",
+          "Unemployed"
         ],
-        "label": "SC or ST entrepreneur"
+        "label": "Non-salaried / aspiring entrepreneur"
       }
     ],
     "documents": [

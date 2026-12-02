@@ -8,7 +8,7 @@
 - **Deterministic Seed**: `42`
 
 ## Training Data & Privacy (DPDP Act 2023)
-- **Dataset**: 3,000+ synthetic multilingual query-scheme pairs (20% human-verified via data/gold/verify.csv)
+- **Dataset**: 3,000+ synthetic multilingual query-scheme pairs (59-row audit queue in data/gold/verify.csv, currently PENDING human review)
 - **PII Safeguard**: All citizen-style queries and OCR fixtures pass through `/privacy/pii_masker.py` prior to tokenization; zero Aadhaar numbers or personal identifiers enter training corpora.
 
 ## Objective & Target Metrics

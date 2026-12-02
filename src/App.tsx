@@ -15,7 +15,9 @@ import type {
   CitizenProfile,
   CopilotQueryResponse,
   CounterfactualResult,
+  DiffLog,
   EvalReport,
+  IndependentEvalReport,
   LanguageCode,
   RejectionPrediction,
   RuleEvaluation,
@@ -111,7 +113,10 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [schemes, setSchemes] = useState<Scheme[]>([]);
+  const [diffLog, setDiffLog] = useState<DiffLog | null>(null);
   const [evalReport, setEvalReport] = useState<EvalReport | null>(null);
+  const [independentEval, setIndependentEval] = useState<IndependentEvalReport | null>(null);
+  const [geminiConfigured, setGeminiConfigured] = useState<boolean>(true);
   const [feedbackSummary, setFeedbackSummary] = useState({ total: 0, positive: 0, negative: 0 });
   const [disclaimer, setDisclaimer] = useState('Informational only. Verify on the official portal.');
 
@@ -166,7 +171,10 @@ export default function App() {
         if (res.ok) {
           const data = await res.json();
           setSchemes(data.schemes ?? []);
+          setDiffLog(data.diffLog ?? null);
           setEvalReport(data.evalReport ?? null);
+          setIndependentEval(data.independentEval ?? null);
+          setGeminiConfigured(Boolean(data.geminiConfigured));
           if (data.feedbackSummary) setFeedbackSummary(data.feedbackSummary);
           if (data.disclaimer) setDisclaimer(data.disclaimer);
         }
@@ -204,7 +212,7 @@ export default function App() {
     }
   };
 
-  const handleRunTelanganaDemo = async () => {
+  const handleRunDemoProfile = async () => {
     setSection('copilot');
     setCopilotSubTab('copilot');
     setMobileMenuOpen(false);
@@ -489,15 +497,22 @@ export default function App() {
                 ))}
               </select>
 
+              {!geminiConfigured && (
+                <span className="hidden lg:inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 whitespace-nowrap">
+                  Offline deterministic summary
+                </span>
+              )}
+
               {/* Single Global Primary Demo Action */}
               <button
                 type="button"
-                onClick={() => void handleRunTelanganaDemo()}
+                onClick={() => void handleRunDemoProfile()}
                 disabled={loading}
+                title="Pre-fill Telangana SC female farmer (₹1,40,000, BPL, Rural) and run query"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#173b69] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
               >
                 <Play className="h-3.5 w-3.5 text-amber-300" />
-                <span>Telangana Demo</span>
+                <span>Demo profile</span>
               </button>
             </div>
           </div>
@@ -522,6 +537,10 @@ export default function App() {
               wizardRejectionRisks={wizardRejectionRisks}
               totalEligible={totalEligible}
               totalSchemes={schemes.length || 113}
+              schemes={schemes}
+              diffLog={diffLog}
+              geminiConfigured={geminiConfigured}
+              benefitStack={benefitStack}
               optimalStackInr={benefitStack?.total_annual_inr ?? 0}
               onRunWizard={() => evaluateProfile(profile)}
             />
@@ -531,6 +550,8 @@ export default function App() {
             <BenefitStackView
               profile={profile}
               stack={benefitStack}
+              schemes={schemes}
+              diffLog={diffLog}
               maxSchemes={maxSchemes}
               onMaxSchemesChange={handleMaxSchemesChange}
             />
@@ -557,7 +578,11 @@ export default function App() {
           {section === 'field_ivr' && <FieldWorkerAndIvrView profile={profile} />}
 
           {section === 'eval' && (
-            <EvalMlopsView evalReport={evalReport} feedbackSummary={feedbackSummary} />
+            <EvalMlopsView
+              evalReport={evalReport}
+              independentEval={independentEval}
+              feedbackSummary={feedbackSummary}
+            />
           )}
 
           {/* Persistent Official Portal Disclaimer Footer */}

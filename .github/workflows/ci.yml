@@ -11,6 +11,8 @@ on:
 jobs:
   test-and-eval-gate:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,7 +20,23 @@ jobs:
           python-version: "3.11"
       - name: Run deterministic unit test suite (P0-P9)
         run: python3 -m unittest discover -s tests -p "test_*.py" -v
+      - name: Run Independent Evaluation Suite (Hand-Labelled Verdicts + Paraphrased Retrieval)
+        run: python3 -m eval.independent_eval
       - name: Run CI Evaluation Gate (Hit@5 & Verdict Accuracy)
-        run: python3 eval/ci_gate.py
+        run: python3 -m eval.ci_gate
       - name: Run daily scheme diff pipeline (cached mode)
-        run: python3 pipeline/scheduler.py --mode cached
+        run: python3 -m pipeline.scheduler --mode cached
+
+  web-lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript typecheck
+        run: npm run lint
+      - name: Production Vite build
+        run: npm run build

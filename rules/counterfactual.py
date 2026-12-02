@@ -85,8 +85,12 @@ def generate_counterfactual(
     # are satisfied simultaneously without overwriting each other.
     failing_items = list(initial["failed"]) + list(initial["missing"])
     by_field: Dict[str, List[Dict[str, Any]]] = {}
+    any_of_items: List[Dict[str, Any]] = []
     for item in failing_items:
-        by_field.setdefault(item["field"], []).append(item)
+        if item["field"] == "any_of":
+            any_of_items.append(item)
+        else:
+            by_field.setdefault(item["field"], []).append(item)
 
     for field, items in by_field.items():
         actual = profile.get(field)
@@ -106,6 +110,30 @@ def generate_counterfactual(
                 }
             )
         modified[field] = target
+
+    # Handle disjunctive any_of failures by suggesting the first branch in the scheme rule
+    if any_of_items:
+        for rule in scheme.get("rules", []):
+            if "any_of" in rule and rule["any_of"]:
+                branch = rule["any_of"][0]
+                bfield = branch["field"]
+                bop = branch["op"]
+                bval = branch["value"]
+                actual = profile.get(bfield)
+                target = _minimal_target_value(bop, bval, actual)
+                modified[bfield] = target
+                changes.append(
+                    {
+                        "field": bfield,
+                        "op": bop,
+                        "current": actual,
+                        "required": bval,
+                        "suggested_value": target,
+                        "actionable": bfield not in IMMUTABLE_NOTE_FIELDS,
+                        "explanation": f"Satisfy at least one option: {rule.get('label', _format_human_change(bfield, bop, bval, actual))}",
+                    }
+                )
+                break
 
     # Self-verify against the deterministic rule engine
     recheck = evaluate(modified, scheme)

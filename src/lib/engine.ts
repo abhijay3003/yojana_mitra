@@ -110,6 +110,38 @@ function comparePredicate(actual: unknown, op: string, expected: unknown): boole
   return false;
 }
 
+function evaluateAtomicRule(
+  profile: Partial<CitizenProfile>,
+  rule: { field: string; op: string; value: unknown; label?: string },
+): { status: 'PASS' | 'FAIL' | 'MISSING'; entry: RuleCheckEntry; traceLine: string } {
+  const label = rule.label || `${rule.field} ${rule.op} ${String(rule.value)}`;
+  const actual = (profile as Record<string, unknown>)[rule.field];
+
+  if (actual === undefined || actual === null || actual === '') {
+    return {
+      status: 'MISSING',
+      entry: { field: rule.field, op: rule.op, expected: rule.value, actual: null, label, status: 'MISSING' },
+      traceLine: `[MISSING] ${label}: profile.${rule.field} not provided`,
+    };
+  }
+
+  const ok = comparePredicate(actual, rule.op, rule.value);
+  return {
+    status: ok ? 'PASS' : 'FAIL',
+    entry: {
+      field: rule.field,
+      op: rule.op,
+      expected: rule.value,
+      actual,
+      label,
+      status: ok ? 'PASS' : 'FAIL',
+    },
+    traceLine: ok
+      ? `[PASS] ${label} (actual=${String(actual)})`
+      : `[FAIL] ${label} (actual=${String(actual)}, required ${rule.op} ${JSON.stringify(rule.value)})`,
+  };
+}
+
 export function evaluateScheme(profile: Partial<CitizenProfile>, scheme: Scheme): RuleEvaluation {
   const passed: RuleCheckEntry[] = [];
   const failed: RuleCheckEntry[] = [];
@@ -117,31 +149,41 @@ export function evaluateScheme(profile: Partial<CitizenProfile>, scheme: Scheme)
   const trace: string[] = [];
 
   for (const rule of scheme.rules) {
-    const label = rule.label || `${rule.field} ${rule.op} ${String(rule.value)}`;
-    const actual = (profile as Record<string, unknown>)[rule.field];
-
-    if (actual === undefined || actual === null || actual === '') {
-      missing.push({ field: rule.field, op: rule.op, expected: rule.value, actual: null, label, status: 'MISSING' });
-      trace.push(`[MISSING] ${label}: profile.${rule.field} not provided`);
+    if (rule.any_of && rule.any_of.length > 0) {
+      const label = rule.label || rule.any_of.map((b) => b.label || b.field).join(' OR ');
+      const outcomes = rule.any_of.map((b) =>
+        evaluateAtomicRule(profile, {
+          field: b.field ?? '',
+          op: b.op ?? '==',
+          value: b.value,
+          label: b.label,
+        }),
+      );
+      const passing = outcomes.find((o) => o.status === 'PASS');
+      const missingB = outcomes.find((o) => o.status === 'MISSING');
+      if (passing) {
+        passed.push({ ...passing.entry, label });
+        trace.push(`[PASS] ${label} (matched ${passing.entry.field}=${String(passing.entry.actual)})`);
+      } else if (missingB) {
+        missing.push({ ...missingB.entry, label });
+        trace.push(`[MISSING] ${label}: missing ${missingB.entry.field}`);
+      } else {
+        failed.push({ ...outcomes[0].entry, label });
+        trace.push(`[FAIL] ${label}: none of the disjunctive clauses matched`);
+      }
       continue;
     }
 
-    const ok = comparePredicate(actual, rule.op, rule.value);
-    const entry: RuleCheckEntry = {
-      field: rule.field,
-      op: rule.op,
-      expected: rule.value,
-      actual,
-      label,
-      status: ok ? 'PASS' : 'FAIL',
-    };
-    if (ok) {
-      passed.push(entry);
-      trace.push(`[PASS] ${label} (actual=${String(actual)})`);
-    } else {
-      failed.push(entry);
-      trace.push(`[FAIL] ${label} (actual=${String(actual)}, required ${rule.op} ${JSON.stringify(rule.value)})`);
-    }
+    const res = evaluateAtomicRule(profile, {
+      field: rule.field ?? '',
+      op: rule.op ?? '==',
+      value: rule.value,
+      label: rule.label,
+    });
+    trace.push(res.traceLine);
+    if (res.status === 'PASS') passed.push(res.entry);
+    else if (res.status === 'MISSING') missing.push(res.entry);
+    else failed.push(res.entry);
   }
 
   let verdict: Verdict = 'ELIGIBLE';

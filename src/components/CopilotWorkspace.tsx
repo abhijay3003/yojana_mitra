@@ -20,10 +20,13 @@ import {
 import type {
   CitizenProfile,
   CopilotQueryResponse,
+  DiffLog,
   LanguageCode,
   RuleEvaluation,
   CounterfactualResult,
   RejectionPrediction,
+  Scheme,
+  StackOptimizationResult,
 } from '../lib/types';
 import {
   buildWhatsAppShareUrl,
@@ -53,6 +56,10 @@ interface Props {
   wizardRejectionRisks: RejectionPrediction[];
   totalEligible: number;
   totalSchemes: number;
+  schemes: Scheme[];
+  diffLog: DiffLog | null;
+  geminiConfigured: boolean;
+  benefitStack: StackOptimizationResult | null;
   optimalStackInr: number;
   onRunWizard: () => Promise<void>;
 }
@@ -110,6 +117,10 @@ export const CopilotWorkspace: React.FC<Props> = ({
   wizardRejectionRisks,
   totalEligible,
   totalSchemes,
+  schemes,
+  diffLog,
+  geminiConfigured,
+  benefitStack,
   optimalStackInr,
   onRunWizard,
 }) => {
@@ -121,6 +132,28 @@ export const CopilotWorkspace: React.FC<Props> = ({
   const [speaking, setSpeaking] = useState(false);
   const [copied, setCopied] = useState(false);
   const voiceHandleRef = useRef<VoiceCaptureHandle | null>(null);
+
+  const schemeById = new Map(schemes.map((s) => [s.scheme_id, s]));
+  const diffChangedById = new Map((diffLog?.changed ?? []).map((c) => [c.scheme_id, c]));
+  const diffAddedSet = new Set((diffLog?.added ?? []).map((a) => a.scheme_id));
+
+  const getSchemeUpdateBadge = (schemeId: string): { label: string; highlight: boolean } | null => {
+    const ch = diffChangedById.get(schemeId);
+    if (ch && ch.old_benefit_inr && ch.new_benefit_inr) {
+      return {
+        label: `Updated: ₹${ch.old_benefit_inr.toLocaleString('en-IN')} → ₹${ch.new_benefit_inr.toLocaleString('en-IN')}`,
+        highlight: true,
+      };
+    }
+    if (diffAddedSet.has(schemeId)) {
+      return { label: 'New in catalog', highlight: true };
+    }
+    const sc = schemeById.get(schemeId);
+    if (sc?.last_updated) {
+      return { label: `Updated ${sc.last_updated}`, highlight: false };
+    }
+    return null;
+  };
 
   useEffect(() => {
     return () => {
@@ -238,39 +271,53 @@ export const CopilotWorkspace: React.FC<Props> = ({
 
   return (
     <div className="space-y-5">
-      {/* Executive Snapshot KPI Strip */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="surface-card px-4 py-3.5">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-            Eligible Schemes
+      {/* Executive Snapshot KPI Strip: Prominent Unclaimed Benefit per Year */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="lg:col-span-5 rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50/90 to-white px-5 py-4 flex items-center justify-between gap-4">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+              Unclaimed Benefit per Year
+            </div>
+            <div className="mt-1 font-mono-num text-3xl font-extrabold tracking-tight text-emerald-700">
+              ₹{optimalStackInr.toLocaleString('en-IN')}
+              <span className="text-sm font-semibold text-emerald-600">/yr</span>
+            </div>
+            <div className="mt-1 text-xs text-slate-600">
+              {benefitStack && benefitStack.selected_schemes.length > 0
+                ? `${benefitStack.selected_schemes.length} non-conflicting schemes (+${benefitStack.gain_vs_top1_pct}% vs top-1)`
+                : `${totalEligible} eligible schemes detected`}
+            </div>
           </div>
-          <div className="mt-1 flex items-baseline gap-1.5">
-            <span className="font-mono-num text-xl font-bold text-slate-900">{totalEligible}</span>
-            <span className="font-mono-num text-xs text-slate-500">/ {totalSchemes} screened</span>
+          <div className="text-right shrink-0">
+            <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Eligible</div>
+            <div className="font-mono-num text-xl font-bold text-slate-900">
+              {totalEligible}
+              <span className="text-xs font-normal text-slate-500">/{totalSchemes}</span>
+            </div>
           </div>
         </div>
-        <div className="surface-card px-4 py-3.5">
+
+        <div className="lg:col-span-4 surface-card px-4 py-4">
           <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-            Optimal Annual Stack
-          </div>
-          <div className="mt-1 font-mono-num text-xl font-bold text-emerald-700">
-            ₹{optimalStackInr.toLocaleString('en-IN')}
-          </div>
-        </div>
-        <div className="surface-card px-4 py-3.5">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-            Citizen Profile
+            Active Citizen Profile
           </div>
           <div className="mt-1 text-sm font-semibold text-slate-900 truncate">
-            {profile.state} · {profile.category} {profile.occupation}
+            {profile.state} · {profile.category} · {profile.gender} {profile.occupation}
+          </div>
+          <div className="mt-1 font-mono-num text-xs text-slate-500">
+            ₹{profile.income.toLocaleString('en-IN')}/yr · {profile.land} ac · {profile.bpl ? 'BPL' : 'APL'} · {profile.residence}
           </div>
         </div>
-        <div className="surface-card px-4 py-3.5">
+
+        <div className="lg:col-span-3 surface-card px-4 py-4">
           <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
-            Decision Engine
+            Summary Mode
           </div>
           <div className="mt-1 text-sm font-semibold text-[#0F294A]">
-            Deterministic 10-Field Logic
+            {geminiConfigured ? 'Gemini Explainer + Rule Engine' : 'Offline deterministic summary'}
+          </div>
+          <div className="mt-1 text-xs text-slate-500">
+            Verdicts locked by 10-field logic
           </div>
         </div>
       </div>
@@ -451,6 +498,15 @@ export const CopilotWorkspace: React.FC<Props> = ({
                     </div>
                   )}
 
+                  {(!copilotResult.llm_used || !geminiConfigured) && (
+                    <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+                      <span className="font-semibold">Offline deterministic summary</span>
+                      <span className="text-[11px] text-amber-800">
+                        GEMINI_API_KEY not set — verdicts &amp; localized summary served directly from the deterministic rule engine.
+                      </span>
+                    </div>
+                  )}
+
                   <div className="rounded-lg bg-slate-50 p-4 text-sm leading-relaxed text-slate-800 whitespace-pre-line">
                     {copilotResult.answer}
                   </div>
@@ -460,7 +516,7 @@ export const CopilotWorkspace: React.FC<Props> = ({
                     <span>
                       {copilotResult.llm_used
                         ? 'Explained by Gemini (grounded on deterministic rule trace)'
-                        : 'Grounded deterministic explanation (cached mode)'}
+                        : 'Offline deterministic summary (rule engine + cached translations)'}
                     </span>
                     <div className="flex items-center gap-2">
                       <span>Was this accurate?</span>
@@ -710,9 +766,10 @@ export const CopilotWorkspace: React.FC<Props> = ({
               </div>
             )}
 
-            <div className="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+            <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
               {activeEvals.slice(0, 8).map((ev) => {
                 const isSelected = selectedEval?.scheme_id === ev.scheme_id;
+                const badge = getSchemeUpdateBadge(ev.scheme_id);
                 return (
                   <button
                     key={ev.scheme_id}
@@ -722,8 +779,21 @@ export const CopilotWorkspace: React.FC<Props> = ({
                       isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
                     }`}
                   >
-                    <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-slate-900">{ev.scheme_name}</div>
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-xs font-semibold text-slate-900">{ev.scheme_name}</span>
+                        {badge && (
+                          <span
+                            className={`inline-block rounded px-1.5 py-0.5 font-mono-num text-[10px] font-semibold whitespace-nowrap ${
+                              badge.highlight
+                                ? 'bg-amber-100 text-amber-900'
+                                : 'bg-slate-100 text-slate-500'
+                            }`}
+                          >
+                            {badge.label}
+                          </span>
+                        )}
+                      </div>
                       <div className="text-[11px] text-slate-500">
                         {ev.state} · Match <span className="font-mono-num">{ev.match_score}%</span> ·{' '}
                         <span className="font-mono-num">₹{ev.annual_benefit_inr.toLocaleString('en-IN')}/yr</span>
@@ -800,27 +870,38 @@ export const CopilotWorkspace: React.FC<Props> = ({
             )}
           </div>
 
-          {/* F2: Counterfactual "Why Not" Panel */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
-            <div>
-              <h3 className="text-sm font-semibold text-slate-900">Counterfactual &ldquo;Why Not&rdquo; Analysis</h3>
-              <p className="text-xs text-slate-500">
-                Minimal profile change required to flip a non-eligible scheme verdict to ELIGIBLE (100% engine-verified).
-              </p>
+          {/* F2: Clear "Why Not Eligible" Counterfactual Card */}
+          <div className="rounded-xl border border-rose-200 bg-white p-5 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Why Not Eligible?</h3>
+                <p className="text-xs text-slate-500">
+                  Exact rule gap and minimal change needed to qualify (100% engine-verified counterfactuals).
+                </p>
+              </div>
+              {activeCounterfactuals.length > 0 && (
+                <span className="font-mono-num text-[11px] font-semibold text-rose-700 shrink-0">
+                  {activeCounterfactuals.length} blocked
+                </span>
+              )}
             </div>
             {activeCounterfactuals.length === 0 ? (
-              <p className="text-xs text-slate-500">All displayed top schemes are already eligible for this profile.</p>
+              <p className="text-xs text-emerald-700 font-medium">
+                All displayed top schemes are eligible for this citizen profile.
+              </p>
             ) : (
               <div className="divide-y divide-slate-100">
-                {activeCounterfactuals.slice(0, 3).map((cf) => (
-                  <div key={cf.scheme_id} className="py-2.5 space-y-1">
+                {activeCounterfactuals.slice(0, 4).map((cf) => (
+                  <div key={cf.scheme_id} className="py-2.5 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-slate-900">{cf.scheme_name}</span>
-                      <span className="font-mono-num text-[11px] text-emerald-700">
-                        {cf.verified_eligible ? 'Verified Flip' : 'Constrained'}
+                      <span className="font-mono-num text-[10px] font-semibold text-emerald-700">
+                        {cf.verified_eligible ? 'Verified Flip' : 'Rule Constrained'}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600">{cf.summary}</p>
+                    <p className="text-xs text-slate-700 bg-rose-50/70 border border-rose-100 rounded-md px-2.5 py-1.5">
+                      {cf.summary}
+                    </p>
                   </div>
                 ))}
               </div>

@@ -3,7 +3,7 @@ export type LanguageCode = 'en' | 'te' | 'hi' | 'kn' | 'ta';
 export type Verdict = 'ELIGIBLE' | 'NOT_ELIGIBLE' | 'NEEDS_INFO';
 
 export interface RulePredicate {
-  field:
+  field?:
     | 'age'
     | 'income'
     | 'state'
@@ -14,8 +14,9 @@ export interface RulePredicate {
     | 'disability'
     | 'bpl'
     | 'residence';
-  op: '==' | '!=' | '<=' | '>=' | '<' | '>' | 'in' | 'not_in';
-  value: string | number | boolean | string[];
+  op?: '==' | '!=' | '<=' | '>=' | '<' | '>' | 'in' | 'not_in';
+  value?: string | number | boolean | string[];
+  any_of?: RulePredicate[];
   label?: string;
 }
 
@@ -242,3 +243,64 @@ export interface EvalReport {
     notes: string;
   }[];
 }
+
+export interface IndependentModeMetrics {
+  hit_at_5: number;
+  hits: number;
+  total: number;
+  mrr: number;
+  avg_latency_ms: number;
+  per_language: Record<string, { hits: number; total: number; hit_at_5: number }>;
+  misses: { id: string; lang: string; query: string; expected: string[]; top5_predicted: string[] }[];
+}
+
+export interface IndependentEvalReport {
+  seed: number;
+  label_source: string;
+  dense_e5_requested?: boolean;
+  dense_e5_available?: boolean;
+  dense_e5_model?: string | null;
+  verdicts: {
+    total: number;
+    correct: number;
+    accuracy_pct: number;
+    label_distribution: Record<string, number>;
+    disagreements: {
+      id: string;
+      scheme_id: string;
+      expected_verdict: string;
+      engine_verdict: string;
+      note: string;
+    }[];
+  };
+  retrieval_primary_37: Record<string, IndependentModeMetrics>;
+  retrieval_heldout_30: Record<string, IndependentModeMetrics>;
+  retrieval_combined_67: Record<string, IndependentModeMetrics>;
+}
+
+export interface DiffLogAddedEntry {
+  scheme_id: string;
+  name: string;
+  state: string;
+  change: string;
+}
+
+export interface DiffLogChangedEntry {
+  scheme_id: string;
+  name: string;
+  state: string;
+  old_benefit_inr?: number;
+  new_benefit_inr?: number;
+  change: string;
+}
+
+export interface DiffLog {
+  generated_at?: string;
+  total_schemes?: number;
+  summary?: { added: number; changed: number; removed: number };
+  added?: DiffLogAddedEntry[];
+  changed?: DiffLogChangedEntry[];
+  removed?: DiffLogAddedEntry[];
+}
+
+

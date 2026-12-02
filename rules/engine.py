@@ -18,9 +18,18 @@ ALLOWED_OPS = frozenset({"==", "!=", "<=", ">=", "<", ">", "in", "not_in"})
 
 
 def validate_rules_against_schema(rules: List[Dict[str, Any]]) -> List[str]:
-    """Validate extracted rule list against /rules/schema.json constraints."""
+    """Validate extracted rule list against /rules/schema.json constraints (including any_of disjunctions)."""
     errors: List[str] = []
     for idx, rule in enumerate(rules):
+        if "any_of" in rule:
+            branches = rule.get("any_of")
+            if not isinstance(branches, list) or not branches:
+                errors.append(f"Rule[{idx}] any_of must be a non-empty list")
+            else:
+                for b_idx, br in enumerate(branches):
+                    sub_errs = validate_rules_against_schema([br])
+                    errors.extend(f"Rule[{idx}].any_of[{b_idx}]: {e}" for e in sub_errs)
+            continue
         field = rule.get("field")
         op = rule.get("op")
         if field not in ALLOWED_FIELDS:
@@ -60,6 +69,42 @@ def _compare(actual: Any, op: str, expected: Any) -> bool:
     raise ValueError(f"Unsupported operator: {op}")
 
 
+def _eval_atomic(profile: Dict[str, Any], rule: Dict[str, Any]) -> Tuple[str, Dict[str, Any], str]:
+    field = str(rule["field"])
+    op = str(rule["op"])
+    expected = rule["value"]
+    label = str(rule.get("label") or f"{field} {op} {expected}")
+
+    if field not in profile or profile[field] is None or profile[field] == "":
+        entry = {
+            "field": field,
+            "op": op,
+            "expected": expected,
+            "actual": None,
+            "label": label,
+            "status": "MISSING",
+        }
+        return "MISSING", entry, f"[MISSING] {label}: profile.{field} not provided"
+
+    actual = profile[field]
+    try:
+        ok = _compare(actual, op, expected)
+    except (TypeError, ValueError):
+        ok = False
+
+    entry = {
+        "field": field,
+        "op": op,
+        "expected": expected,
+        "actual": actual,
+        "label": label,
+        "status": "PASS" if ok else "FAIL",
+    }
+    if ok:
+        return "PASS", entry, f"[PASS] {label} (actual={actual})"
+    return "FAIL", entry, f"[FAIL] {label} (actual={actual}, required {op} {expected})"
+
+
 def evaluate(profile: Dict[str, Any], scheme: Dict[str, Any]) -> Dict[str, Any]:
     """Deterministically evaluate a citizen profile against a scheme's structured rules.
 
@@ -78,44 +123,34 @@ def evaluate(profile: Dict[str, Any], scheme: Dict[str, Any]) -> Dict[str, Any]:
     trace: List[str] = []
 
     for rule in rules:
-        field = str(rule["field"])
-        op = str(rule["op"])
-        expected = rule["value"]
-        label = str(rule.get("label") or f"{field} {op} {expected}")
-
-        if field not in profile or profile[field] is None or profile[field] == "":
-            entry = {
-                "field": field,
-                "op": op,
-                "expected": expected,
-                "actual": None,
-                "label": label,
-                "status": "MISSING",
-            }
-            missing.append(entry)
-            trace.append(f"[MISSING] {label}: profile.{field} not provided")
+        if "any_of" in rule and isinstance(rule["any_of"], list):
+            branches = rule["any_of"]
+            label = str(rule.get("label") or " OR ".join(str(b.get("label") or b.get("field")) for b in branches))
+            branch_outcomes = [_eval_atomic(profile, b) for b in branches]
+            passing = [o for o in branch_outcomes if o[0] == "PASS"]
+            missing_b = [o for o in branch_outcomes if o[0] == "MISSING"]
+            if passing:
+                _, win_entry, _ = passing[0]
+                passed.append({**win_entry, "label": label})
+                trace.append(f"[PASS] {label} (matched {win_entry['field']}={win_entry['actual']})")
+            elif missing_b:
+                _, m_entry, _ = missing_b[0]
+                missing.append({**m_entry, "label": label, "any_of": branches})
+                trace.append(f"[MISSING] {label}: missing {m_entry['field']}")
+            else:
+                _, f_entry, _ = branch_outcomes[0]
+                failed.append({**f_entry, "label": label, "any_of": branches})
+                trace.append(f"[FAIL] {label}: none of the disjunctive clauses matched")
             continue
 
-        actual = profile[field]
-        try:
-            ok = _compare(actual, op, expected)
-        except (TypeError, ValueError):
-            ok = False
-
-        entry = {
-            "field": field,
-            "op": op,
-            "expected": expected,
-            "actual": actual,
-            "label": label,
-            "status": "PASS" if ok else "FAIL",
-        }
-        if ok:
+        status, entry, msg = _eval_atomic(profile, rule)
+        trace.append(msg)
+        if status == "PASS":
             passed.append(entry)
-            trace.append(f"[PASS] {label} (actual={actual})")
+        elif status == "MISSING":
+            missing.append(entry)
         else:
             failed.append(entry)
-            trace.append(f"[FAIL] {label} (actual={actual}, required {op} {expected})")
 
     if failed:
         verdict = "NOT_ELIGIBLE"

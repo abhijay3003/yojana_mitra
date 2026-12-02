@@ -9,7 +9,7 @@ import {
   Square,
   Volume2,
 } from 'lucide-react';
-import type { CitizenProfile, StackOptimizationResult } from '../lib/types';
+import type { CitizenProfile, DiffLog, Scheme, StackOptimizationResult } from '../lib/types';
 import {
   buildWhatsAppShareUrl,
   formatBenefitStackShareText,
@@ -21,6 +21,8 @@ import {
 interface Props {
   profile: CitizenProfile;
   stack: StackOptimizationResult | null;
+  schemes: Scheme[];
+  diffLog: DiffLog | null;
   maxSchemes: number;
   onMaxSchemesChange: (n: number) => void;
 }
@@ -28,9 +30,32 @@ interface Props {
 export const BenefitStackView: React.FC<Props> = ({
   profile,
   stack,
+  schemes,
+  diffLog,
   maxSchemes,
   onMaxSchemesChange,
 }) => {
+  const schemeById = new Map(schemes.map((s) => [s.scheme_id, s]));
+  const diffChangedById = new Map((diffLog?.changed ?? []).map((c) => [c.scheme_id, c]));
+  const diffAddedSet = new Set((diffLog?.added ?? []).map((a) => a.scheme_id));
+
+  const getBadge = (schemeId: string): { label: string; highlight: boolean } | null => {
+    const ch = diffChangedById.get(schemeId);
+    if (ch && ch.old_benefit_inr && ch.new_benefit_inr) {
+      return {
+        label: `Updated: ₹${ch.old_benefit_inr.toLocaleString('en-IN')} → ₹${ch.new_benefit_inr.toLocaleString('en-IN')}`,
+        highlight: true,
+      };
+    }
+    if (diffAddedSet.has(schemeId)) {
+      return { label: 'New in catalog', highlight: true };
+    }
+    const sc = schemeById.get(schemeId);
+    if (sc?.last_updated) {
+      return { label: `Updated ${sc.last_updated}`, highlight: false };
+    }
+    return null;
+  };
   const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>({});
   const [speaking, setSpeaking] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -161,12 +186,12 @@ export const BenefitStackView: React.FC<Props> = ({
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="text-xs text-slate-500">Optimal Stacked Value</div>
-          <div className="mt-1 font-mono-num text-2xl font-bold text-slate-900">
+        <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50/90 to-white p-4">
+          <div className="text-xs font-semibold text-emerald-800">Unclaimed Benefit per Year</div>
+          <div className="mt-1 font-mono-num text-3xl font-extrabold text-emerald-700">
             ₹{(stack?.total_annual_inr ?? 0).toLocaleString('en-IN')}
           </div>
-          <div className="mt-1 text-xs text-slate-500">per year ({stack?.selected_schemes.length ?? 0} schemes)</div>
+          <div className="mt-1 text-xs text-slate-600">per year ({stack?.selected_schemes.length ?? 0} stacked schemes)</div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <div className="text-xs text-slate-500">Naive Top-1 Scheme</div>
@@ -219,28 +244,44 @@ export const BenefitStackView: React.FC<Props> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {stack.selected_schemes.map((s) => (
-                    <tr key={s.scheme_id} className="hover:bg-slate-50">
-                      <td className="py-3 pr-4">
-                        <div className="font-semibold text-slate-900">{s.name}</div>
-                        <div className="text-[11px] text-slate-500">{s.category} · {s.scheme_id}</div>
-                      </td>
-                      <td className="py-3 pr-4 text-slate-700">{s.state}</td>
-                      <td className="py-3 pr-4 text-right font-mono-num font-semibold text-slate-900">
-                        ₹{s.annual_benefit_inr.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-3 text-right">
-                        <a
-                          href={s.apply_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline whitespace-nowrap"
-                        >
-                          Apply <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                  {stack.selected_schemes.map((s) => {
+                    const badge = getBadge(s.scheme_id);
+                    return (
+                      <tr key={s.scheme_id} className="hover:bg-slate-50">
+                        <td className="py-3 pr-4">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-semibold text-slate-900">{s.name}</span>
+                            {badge && (
+                              <span
+                                className={`inline-block rounded px-1.5 py-0.5 font-mono-num text-[10px] font-semibold whitespace-nowrap ${
+                                  badge.highlight
+                                    ? 'bg-amber-100 text-amber-900'
+                                    : 'bg-slate-100 text-slate-500'
+                                }`}
+                              >
+                                {badge.label}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-slate-500">{s.category} · {s.scheme_id}</div>
+                        </td>
+                        <td className="py-3 pr-4 text-slate-700">{s.state}</td>
+                        <td className="py-3 pr-4 text-right font-mono-num font-semibold text-slate-900">
+                          ₹{s.annual_benefit_inr.toLocaleString('en-IN')}
+                        </td>
+                        <td className="py-3 text-right">
+                          <a
+                            href={s.apply_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline whitespace-nowrap"
+                          >
+                            Apply <ExternalLink className="h-3 w-3" />
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

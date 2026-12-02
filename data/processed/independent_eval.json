@@ -1,0 +1,980 @@
+{
+  "seed": 42,
+  "label_source": "hand-labelled from eligibility_text (zero rules.engine calls; zero scheme names in queries)",
+  "dense_e5_requested": false,
+  "dense_e5_available": false,
+  "dense_e5_model": null,
+  "verdicts": {
+    "total": 40,
+    "correct": 40,
+    "accuracy_pct": 100.0,
+    "label_distribution": {
+      "ELIGIBLE": 16,
+      "NOT_ELIGIBLE": 16,
+      "NEEDS_INFO": 8
+    },
+    "disagreements": []
+  },
+  "retrieval_primary_37": {
+    "bm25": {
+      "hit_at_5": 83.78,
+      "hits": 31,
+      "total": 37,
+      "mrr": 0.6189,
+      "avg_latency_ms": 0.68,
+      "per_language": {
+        "en": {
+          "hits": 10,
+          "total": 10,
+          "hit_at_5": 100.0
+        },
+        "hi": {
+          "hits": 6,
+          "total": 8,
+          "hit_at_5": 75.0
+        },
+        "kn": {
+          "hits": 5,
+          "total": 6,
+          "hit_at_5": 83.33
+        },
+        "ta": {
+          "hits": 4,
+          "total": 5,
+          "hit_at_5": 80.0
+        },
+        "te": {
+          "hits": 6,
+          "total": 8,
+          "hit_at_5": 75.0
+        }
+      },
+      "misses": [
+        {
+          "id": "IP12",
+          "lang": "hi",
+          "query": "हमारे घर में धुएं वाले चूल्हे पर खाना बनता है, मुफ्त रसोई गैस सिलेंडर चाहिए",
+          "expected": [
+            "IN_UJJWALA",
+            "AP_DEEPAM_2"
+          ],
+          "top5_predicted": [
+            "TN_FREE_FARM_POWER",
+            "KA_ANNA_BHAGYA",
+            "TN_VIDIYAL_PAYANAM",
+            "TS_INDIRAMMA_INDLU",
+            "TS_MAHALAKSHMI"
+          ]
+        },
+        {
+          "id": "IP15",
+          "lang": "hi",
+          "query": "मैं शहर में ठेला लगाकर सब्जी बेचता हूं, छोटा कर्ज कहां से मिलेगा",
+          "expected": [
+            "IN_PM_SVANIDHI",
+            "IN_MUDRA_SHISHU"
+          ],
+          "top5_predicted": [
+            "AP_TALLIKI_VANDANAM",
+            "IN_PMFBY",
+            "IN_MGNREGA",
+            "IN_STANDUP_INDIA",
+            "AP_AADABIDDA_NIDHI"
+          ]
+        },
+        {
+          "id": "IP20",
+          "lang": "te",
+          "query": "తెలంగాణలో పేద కుటుంబం ఇంటి కరెంటు బిల్లు ఉచితంగా ఎలా పొందాలి",
+          "expected": [
+            "TS_GRIHA_JYOTHI"
+          ],
+          "top5_predicted": [
+            "TS_INDIRAMMA_INDLU",
+            "AP_AADABIDDA_NIDHI",
+            "AP_ANNADATA_SUKHIBHAVA",
+            "AP_CHENETHA_POWER",
+            "AP_DEEPAM_2"
+          ]
+        },
+        {
+          "id": "IP26",
+          "lang": "te",
+          "query": "తెలంగాణలో ఆసుపత్రి ఖర్చులు లేకుండా పెద్ద ఆపరేషన్ చేయించుకోవడానికి ఏ కార్డు ఉంది",
+          "expected": [
+            "TS_AROGYASRI",
+            "IN_PMJAY"
+          ],
+          "top5_predicted": [
+            "IN_MUDRA_SHISHU",
+            "AP_AADABIDDA_NIDHI",
+            "AP_ANNADATA_SUKHIBHAVA",
+            "AP_CHENETHA_POWER",
+            "AP_DEEPAM_2"
+          ]
+        },
+        {
+          "id": "IP29",
+          "lang": "kn",
+          "query": "ಕರ್ನಾಟಕದಲ್ಲಿ ಮನೆಯ ಯಜಮಾನಿ ಮಹಿಳೆಗೆ ತಿಂಗಳಿಗೆ ಎರಡು ಸಾವಿರ ಹಣ ಹೇಗೆ ಪಡೆಯುವುದು",
+          "expected": [
+            "KA_GRUHA_LAKSHMI"
+          ],
+          "top5_predicted": [
+            "AP_AADABIDDA_NIDHI",
+            "AP_ANNADATA_SUKHIBHAVA",
+            "AP_CHENETHA_POWER",
+            "AP_DEEPAM_2",
+            "AP_JAGANANNA_VIDYA"
+          ]
+        },
+        {
+          "id": "IP34",
+          "lang": "ta",
+          "query": "தமிழ்நாட்டில் பெண்கள் அரசு நகரப் பேருந்தில் இலவசமாக செல்லலாமா",
+          "expected": [
+            "TN_VIDIYAL_PAYANAM"
+          ],
+          "top5_predicted": [
+            "AP_AADABIDDA_NIDHI",
+            "AP_ANNADATA_SUKHIBHAVA",
+            "AP_CHENETHA_POWER",
+            "AP_DEEPAM_2",
+            "AP_JAGANANNA_VIDYA"
+          ]
+        }
+      ]
+    },
+    "bge_m3": {
+      "hit_at_5": 94.59,
+      "hits": 35,
+      "total": 37,
+      "mrr": 0.8649,
+      "avg_latency_ms": 4.86,
+      "per_language": {
+        "en": {
+          "hits": 9,
+          "total": 10,
+          "hit_at_5": 90.0
+        },
+        "hi": {
+          "hits": 8,
+          "total": 8,
+          "hit_at_5": 100.0
+        },
+        "kn": {
+          "hits": 6,
+          "total": 6,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 4,
+          "total": 5,
+          "hit_at_5": 80.0
+        },
+        "te": {
+          "hits": 8,
+          "total": 8,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "IP05",
+          "lang": "en",
+          "query": "heavy hailstorm destroyed my paddy crop this season, how do I get compensation",
+          "expected": [
+            "IN_PMFBY"
+          ],
+          "top5_predicted": [
+            "IN_DAIRY_EDEG",
+            "IN_BEEKEEPING_NBHM",
+            "IN_PMKSY_DRIP",
+            "IN_E_NAM",
+            "IN_PMMSY_FISH"
+          ]
+        },
+        {
+          "id": "IP34",
+          "lang": "ta",
+          "query": "தமிழ்நாட்டில் பெண்கள் அரசு நகரப் பேருந்தில் இலவசமாக செல்லலாமா",
+          "expected": [
+            "TN_VIDIYAL_PAYANAM"
+          ],
+          "top5_predicted": [
+            "IN_SUKANYA",
+            "TN_KALAIGNAR_MAGALIR",
+            "IN_MAHILA_SAMMAN",
+            "TS_KALYANA_LAKSHMI",
+            "IN_PM_MATRU_VANDANA"
+          ]
+        }
+      ]
+    },
+    "rrf": {
+      "hit_at_5": 94.59,
+      "hits": 35,
+      "total": 37,
+      "mrr": 0.8536,
+      "avg_latency_ms": 31.3,
+      "per_language": {
+        "en": {
+          "hits": 10,
+          "total": 10,
+          "hit_at_5": 100.0
+        },
+        "hi": {
+          "hits": 6,
+          "total": 8,
+          "hit_at_5": 75.0
+        },
+        "kn": {
+          "hits": 6,
+          "total": 6,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "te": {
+          "hits": 8,
+          "total": 8,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "IP12",
+          "lang": "hi",
+          "query": "हमारे घर में धुएं वाले चूल्हे पर खाना बनता है, मुफ्त रसोई गैस सिलेंडर चाहिए",
+          "expected": [
+            "IN_UJJWALA",
+            "AP_DEEPAM_2"
+          ],
+          "top5_predicted": [
+            "TS_MAHALAKSHMI",
+            "KA_ANNA_BHAGYA",
+            "TN_FREE_FARM_POWER",
+            "TN_VIDIYAL_PAYANAM",
+            "AP_TALLIKI_VANDANAM"
+          ]
+        },
+        {
+          "id": "IP15",
+          "lang": "hi",
+          "query": "मैं शहर में ठेला लगाकर सब्जी बेचता हूं, छोटा कर्ज कहां से मिलेगा",
+          "expected": [
+            "IN_PM_SVANIDHI",
+            "IN_MUDRA_SHISHU"
+          ],
+          "top5_predicted": [
+            "IN_STANDUP_INDIA",
+            "IN_MGNREGA",
+            "IN_PMFBY",
+            "TS_SC_SUBSIDY_LOAN",
+            "KA_UDYOGINI"
+          ]
+        }
+      ]
+    },
+    "full": {
+      "hit_at_5": 94.59,
+      "hits": 35,
+      "total": 37,
+      "mrr": 0.8671,
+      "avg_latency_ms": 32.03,
+      "per_language": {
+        "en": {
+          "hits": 10,
+          "total": 10,
+          "hit_at_5": 100.0
+        },
+        "hi": {
+          "hits": 6,
+          "total": 8,
+          "hit_at_5": 75.0
+        },
+        "kn": {
+          "hits": 6,
+          "total": 6,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "te": {
+          "hits": 8,
+          "total": 8,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "IP12",
+          "lang": "hi",
+          "query": "हमारे घर में धुएं वाले चूल्हे पर खाना बनता है, मुफ्त रसोई गैस सिलेंडर चाहिए",
+          "expected": [
+            "IN_UJJWALA",
+            "AP_DEEPAM_2"
+          ],
+          "top5_predicted": [
+            "TS_MAHALAKSHMI",
+            "KA_ANNA_BHAGYA",
+            "TN_FREE_FARM_POWER",
+            "TN_VIDIYAL_PAYANAM",
+            "AP_TALLIKI_VANDANAM"
+          ]
+        },
+        {
+          "id": "IP15",
+          "lang": "hi",
+          "query": "मैं शहर में ठेला लगाकर सब्जी बेचता हूं, छोटा कर्ज कहां से मिलेगा",
+          "expected": [
+            "IN_PM_SVANIDHI",
+            "IN_MUDRA_SHISHU"
+          ],
+          "top5_predicted": [
+            "IN_STANDUP_INDIA",
+            "IN_MGNREGA",
+            "IN_PMFBY",
+            "TS_SC_SUBSIDY_LOAN",
+            "KA_UDYOGINI"
+          ]
+        }
+      ]
+    }
+  },
+  "retrieval_heldout_30": {
+    "bm25": {
+      "hit_at_5": 93.33,
+      "hits": 28,
+      "total": 30,
+      "mrr": 0.8833,
+      "avg_latency_ms": 0.27,
+      "per_language": {
+        "en": {
+          "hits": 7,
+          "total": 8,
+          "hit_at_5": 87.5
+        },
+        "hi": {
+          "hits": 5,
+          "total": 6,
+          "hit_at_5": 83.33
+        },
+        "kn": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "te": {
+          "hits": 6,
+          "total": 6,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "HO03",
+          "lang": "en",
+          "query": "I want a small low-interest bank loan to buy seeds and fertilizer for my 2 acre farm",
+          "expected": [
+            "IN_KCC"
+          ],
+          "top5_predicted": [
+            "TS_SHG_VADDILENI",
+            "IN_PM_VISHWAKARMA",
+            "IN_NBCFDC_SWARNIMA",
+            "TS_INDIRAMMA_ATMIYA",
+            "IN_STANDUP_INDIA"
+          ]
+        },
+        {
+          "id": "HO12",
+          "lang": "hi",
+          "query": "मेरी छोटी बेटी के भविष्य के लिए सरकार की बचत खाता योजना कौन सी है",
+          "expected": [
+            "IN_SUKANYA"
+          ],
+          "top5_predicted": [
+            "KA_SHAKTI",
+            "IN_PM_SVANIDHI",
+            "TS_RYTHU_BIMA",
+            "IN_STANDUP_INDIA",
+            "TS_MAHALAKSHMI"
+          ]
+        }
+      ]
+    },
+    "bge_m3": {
+      "hit_at_5": 96.67,
+      "hits": 29,
+      "total": 30,
+      "mrr": 0.8917,
+      "avg_latency_ms": 3.71,
+      "per_language": {
+        "en": {
+          "hits": 8,
+          "total": 8,
+          "hit_at_5": 100.0
+        },
+        "hi": {
+          "hits": 5,
+          "total": 6,
+          "hit_at_5": 83.33
+        },
+        "kn": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "te": {
+          "hits": 6,
+          "total": 6,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "HO12",
+          "lang": "hi",
+          "query": "मेरी छोटी बेटी के भविष्य के लिए सरकार की बचत खाता योजना कौन सी है",
+          "expected": [
+            "IN_SUKANYA"
+          ],
+          "top5_predicted": [
+            "KA_SHAKTI",
+            "IN_PMAY_GRAMIN",
+            "TN_NAAN_MUDHALVAN",
+            "IN_STANDUP_INDIA",
+            "IN_PM_SVANIDHI"
+          ]
+        }
+      ]
+    },
+    "rrf": {
+      "hit_at_5": 96.67,
+      "hits": 29,
+      "total": 30,
+      "mrr": 0.9056,
+      "avg_latency_ms": 32.32,
+      "per_language": {
+        "en": {
+          "hits": 8,
+          "total": 8,
+          "hit_at_5": 100.0
+        },
+        "hi": {
+          "hits": 5,
+          "total": 6,
+          "hit_at_5": 83.33
+        },
+        "kn": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "te": {
+          "hits": 6,
+          "total": 6,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "HO12",
+          "lang": "hi",
+          "query": "मेरी छोटी बेटी के भविष्य के लिए सरकार की बचत खाता योजना कौन सी है",
+          "expected": [
+            "IN_SUKANYA"
+          ],
+          "top5_predicted": [
+            "KA_SHAKTI",
+            "IN_STANDUP_INDIA",
+            "IN_PM_SVANIDHI",
+            "IN_PMAY_GRAMIN",
+            "TS_RYTHU_BIMA"
+          ]
+        }
+      ]
+    },
+    "full": {
+      "hit_at_5": 96.67,
+      "hits": 29,
+      "total": 30,
+      "mrr": 0.9056,
+      "avg_latency_ms": 31.95,
+      "per_language": {
+        "en": {
+          "hits": 8,
+          "total": 8,
+          "hit_at_5": 100.0
+        },
+        "hi": {
+          "hits": 5,
+          "total": 6,
+          "hit_at_5": 83.33
+        },
+        "kn": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 5,
+          "total": 5,
+          "hit_at_5": 100.0
+        },
+        "te": {
+          "hits": 6,
+          "total": 6,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "HO12",
+          "lang": "hi",
+          "query": "मेरी छोटी बेटी के भविष्य के लिए सरकार की बचत खाता योजना कौन सी है",
+          "expected": [
+            "IN_SUKANYA"
+          ],
+          "top5_predicted": [
+            "KA_SHAKTI",
+            "IN_STANDUP_INDIA",
+            "IN_PM_SVANIDHI",
+            "IN_PMAY_GRAMIN",
+            "TS_RYTHU_BIMA"
+          ]
+        }
+      ]
+    }
+  },
+  "retrieval_combined_67": {
+    "bm25": {
+      "hit_at_5": 88.06,
+      "hits": 59,
+      "total": 67,
+      "mrr": 0.7373,
+      "avg_latency_ms": 0.5,
+      "per_language": {
+        "en": {
+          "hits": 17,
+          "total": 18,
+          "hit_at_5": 94.44
+        },
+        "hi": {
+          "hits": 11,
+          "total": 14,
+          "hit_at_5": 78.57
+        },
+        "kn": {
+          "hits": 10,
+          "total": 11,
+          "hit_at_5": 90.91
+        },
+        "ta": {
+          "hits": 9,
+          "total": 10,
+          "hit_at_5": 90.0
+        },
+        "te": {
+          "hits": 12,
+          "total": 14,
+          "hit_at_5": 85.71
+        }
+      },
+      "misses": [
+        {
+          "id": "IP12",
+          "lang": "hi",
+          "query": "हमारे घर में धुएं वाले चूल्हे पर खाना बनता है, मुफ्त रसोई गैस सिलेंडर चाहिए",
+          "expected": [
+            "IN_UJJWALA",
+            "AP_DEEPAM_2"
+          ],
+          "top5_predicted": [
+            "TN_FREE_FARM_POWER",
+            "KA_ANNA_BHAGYA",
+            "TN_VIDIYAL_PAYANAM",
+            "TS_INDIRAMMA_INDLU",
+            "TS_MAHALAKSHMI"
+          ]
+        },
+        {
+          "id": "IP15",
+          "lang": "hi",
+          "query": "मैं शहर में ठेला लगाकर सब्जी बेचता हूं, छोटा कर्ज कहां से मिलेगा",
+          "expected": [
+            "IN_PM_SVANIDHI",
+            "IN_MUDRA_SHISHU"
+          ],
+          "top5_predicted": [
+            "AP_TALLIKI_VANDANAM",
+            "IN_PMFBY",
+            "IN_MGNREGA",
+            "IN_STANDUP_INDIA",
+            "AP_AADABIDDA_NIDHI"
+          ]
+        },
+        {
+          "id": "IP20",
+          "lang": "te",
+          "query": "తెలంగాణలో పేద కుటుంబం ఇంటి కరెంటు బిల్లు ఉచితంగా ఎలా పొందాలి",
+          "expected": [
+            "TS_GRIHA_JYOTHI"
+          ],
+          "top5_predicted": [
+            "TS_INDIRAMMA_INDLU",
+            "AP_AADABIDDA_NIDHI",
+            "AP_ANNADATA_SUKHIBHAVA",
+            "AP_CHENETHA_POWER",
+            "AP_DEEPAM_2"
+          ]
+        },
+        {
+          "id": "IP26",
+          "lang": "te",
+          "query": "తెలంగాణలో ఆసుపత్రి ఖర్చులు లేకుండా పెద్ద ఆపరేషన్ చేయించుకోవడానికి ఏ కార్డు ఉంది",
+          "expected": [
+            "TS_AROGYASRI",
+            "IN_PMJAY"
+          ],
+          "top5_predicted": [
+            "IN_MUDRA_SHISHU",
+            "AP_AADABIDDA_NIDHI",
+            "AP_ANNADATA_SUKHIBHAVA",
+            "AP_CHENETHA_POWER",
+            "AP_DEEPAM_2"
+          ]
+        },
+        {
+          "id": "IP29",
+          "lang": "kn",
+          "query": "ಕರ್ನಾಟಕದಲ್ಲಿ ಮನೆಯ ಯಜಮಾನಿ ಮಹಿಳೆಗೆ ತಿಂಗಳಿಗೆ ಎರಡು ಸಾವಿರ ಹಣ ಹೇಗೆ ಪಡೆಯುವುದು",
+          "expected": [
+            "KA_GRUHA_LAKSHMI"
+          ],
+          "top5_predicted": [
+            "AP_AADABIDDA_NIDHI",
+            "AP_ANNADATA_SUKHIBHAVA",
+            "AP_CHENETHA_POWER",
+            "AP_DEEPAM_2",
+            "AP_JAGANANNA_VIDYA"
+          ]
+        },
+        {
+          "id": "IP34",
+          "lang": "ta",
+          "query": "தமிழ்நாட்டில் பெண்கள் அரசு நகரப் பேருந்தில் இலவசமாக செல்லலாமா",
+          "expected": [
+            "TN_VIDIYAL_PAYANAM"
+          ],
+          "top5_predicted": [
+            "AP_AADABIDDA_NIDHI",
+            "AP_ANNADATA_SUKHIBHAVA",
+            "AP_CHENETHA_POWER",
+            "AP_DEEPAM_2",
+            "AP_JAGANANNA_VIDYA"
+          ]
+        },
+        {
+          "id": "HO03",
+          "lang": "en",
+          "query": "I want a small low-interest bank loan to buy seeds and fertilizer for my 2 acre farm",
+          "expected": [
+            "IN_KCC"
+          ],
+          "top5_predicted": [
+            "TS_SHG_VADDILENI",
+            "IN_PM_VISHWAKARMA",
+            "IN_NBCFDC_SWARNIMA",
+            "TS_INDIRAMMA_ATMIYA",
+            "IN_STANDUP_INDIA"
+          ]
+        },
+        {
+          "id": "HO12",
+          "lang": "hi",
+          "query": "मेरी छोटी बेटी के भविष्य के लिए सरकार की बचत खाता योजना कौन सी है",
+          "expected": [
+            "IN_SUKANYA"
+          ],
+          "top5_predicted": [
+            "KA_SHAKTI",
+            "IN_PM_SVANIDHI",
+            "TS_RYTHU_BIMA",
+            "IN_STANDUP_INDIA",
+            "TS_MAHALAKSHMI"
+          ]
+        }
+      ]
+    },
+    "bge_m3": {
+      "hit_at_5": 95.52,
+      "hits": 64,
+      "total": 67,
+      "mrr": 0.8769,
+      "avg_latency_ms": 4.35,
+      "per_language": {
+        "en": {
+          "hits": 17,
+          "total": 18,
+          "hit_at_5": 94.44
+        },
+        "hi": {
+          "hits": 13,
+          "total": 14,
+          "hit_at_5": 92.86
+        },
+        "kn": {
+          "hits": 11,
+          "total": 11,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 9,
+          "total": 10,
+          "hit_at_5": 90.0
+        },
+        "te": {
+          "hits": 14,
+          "total": 14,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "IP05",
+          "lang": "en",
+          "query": "heavy hailstorm destroyed my paddy crop this season, how do I get compensation",
+          "expected": [
+            "IN_PMFBY"
+          ],
+          "top5_predicted": [
+            "IN_DAIRY_EDEG",
+            "IN_BEEKEEPING_NBHM",
+            "IN_PMKSY_DRIP",
+            "IN_E_NAM",
+            "IN_PMMSY_FISH"
+          ]
+        },
+        {
+          "id": "IP34",
+          "lang": "ta",
+          "query": "தமிழ்நாட்டில் பெண்கள் அரசு நகரப் பேருந்தில் இலவசமாக செல்லலாமா",
+          "expected": [
+            "TN_VIDIYAL_PAYANAM"
+          ],
+          "top5_predicted": [
+            "IN_SUKANYA",
+            "TN_KALAIGNAR_MAGALIR",
+            "IN_MAHILA_SAMMAN",
+            "TS_KALYANA_LAKSHMI",
+            "IN_PM_MATRU_VANDANA"
+          ]
+        },
+        {
+          "id": "HO12",
+          "lang": "hi",
+          "query": "मेरी छोटी बेटी के भविष्य के लिए सरकार की बचत खाता योजना कौन सी है",
+          "expected": [
+            "IN_SUKANYA"
+          ],
+          "top5_predicted": [
+            "KA_SHAKTI",
+            "IN_PMAY_GRAMIN",
+            "TN_NAAN_MUDHALVAN",
+            "IN_STANDUP_INDIA",
+            "IN_PM_SVANIDHI"
+          ]
+        }
+      ]
+    },
+    "rrf": {
+      "hit_at_5": 95.52,
+      "hits": 64,
+      "total": 67,
+      "mrr": 0.8769,
+      "avg_latency_ms": 31.76,
+      "per_language": {
+        "en": {
+          "hits": 18,
+          "total": 18,
+          "hit_at_5": 100.0
+        },
+        "hi": {
+          "hits": 11,
+          "total": 14,
+          "hit_at_5": 78.57
+        },
+        "kn": {
+          "hits": 11,
+          "total": 11,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 10,
+          "total": 10,
+          "hit_at_5": 100.0
+        },
+        "te": {
+          "hits": 14,
+          "total": 14,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "IP12",
+          "lang": "hi",
+          "query": "हमारे घर में धुएं वाले चूल्हे पर खाना बनता है, मुफ्त रसोई गैस सिलेंडर चाहिए",
+          "expected": [
+            "IN_UJJWALA",
+            "AP_DEEPAM_2"
+          ],
+          "top5_predicted": [
+            "TS_MAHALAKSHMI",
+            "KA_ANNA_BHAGYA",
+            "TN_FREE_FARM_POWER",
+            "TN_VIDIYAL_PAYANAM",
+            "AP_TALLIKI_VANDANAM"
+          ]
+        },
+        {
+          "id": "IP15",
+          "lang": "hi",
+          "query": "मैं शहर में ठेला लगाकर सब्जी बेचता हूं, छोटा कर्ज कहां से मिलेगा",
+          "expected": [
+            "IN_PM_SVANIDHI",
+            "IN_MUDRA_SHISHU"
+          ],
+          "top5_predicted": [
+            "IN_STANDUP_INDIA",
+            "IN_MGNREGA",
+            "IN_PMFBY",
+            "TS_SC_SUBSIDY_LOAN",
+            "KA_UDYOGINI"
+          ]
+        },
+        {
+          "id": "HO12",
+          "lang": "hi",
+          "query": "मेरी छोटी बेटी के भविष्य के लिए सरकार की बचत खाता योजना कौन सी है",
+          "expected": [
+            "IN_SUKANYA"
+          ],
+          "top5_predicted": [
+            "KA_SHAKTI",
+            "IN_STANDUP_INDIA",
+            "IN_PM_SVANIDHI",
+            "IN_PMAY_GRAMIN",
+            "TS_RYTHU_BIMA"
+          ]
+        }
+      ]
+    },
+    "full": {
+      "hit_at_5": 95.52,
+      "hits": 64,
+      "total": 67,
+      "mrr": 0.8843,
+      "avg_latency_ms": 31.99,
+      "per_language": {
+        "en": {
+          "hits": 18,
+          "total": 18,
+          "hit_at_5": 100.0
+        },
+        "hi": {
+          "hits": 11,
+          "total": 14,
+          "hit_at_5": 78.57
+        },
+        "kn": {
+          "hits": 11,
+          "total": 11,
+          "hit_at_5": 100.0
+        },
+        "ta": {
+          "hits": 10,
+          "total": 10,
+          "hit_at_5": 100.0
+        },
+        "te": {
+          "hits": 14,
+          "total": 14,
+          "hit_at_5": 100.0
+        }
+      },
+      "misses": [
+        {
+          "id": "IP12",
+          "lang": "hi",
+          "query": "हमारे घर में धुएं वाले चूल्हे पर खाना बनता है, मुफ्त रसोई गैस सिलेंडर चाहिए",
+          "expected": [
+            "IN_UJJWALA",
+            "AP_DEEPAM_2"
+          ],
+          "top5_predicted": [
+            "TS_MAHALAKSHMI",
+            "KA_ANNA_BHAGYA",
+            "TN_FREE_FARM_POWER",
+            "TN_VIDIYAL_PAYANAM",
+            "AP_TALLIKI_VANDANAM"
+          ]
+        },
+        {
+          "id": "IP15",
+          "lang": "hi",
+          "query": "मैं शहर में ठेला लगाकर सब्जी बेचता हूं, छोटा कर्ज कहां से मिलेगा",
+          "expected": [
+            "IN_PM_SVANIDHI",
+            "IN_MUDRA_SHISHU"
+          ],
+          "top5_predicted": [
+            "IN_STANDUP_INDIA",
+            "IN_MGNREGA",
+            "IN_PMFBY",
+            "TS_SC_SUBSIDY_LOAN",
+            "KA_UDYOGINI"
+          ]
+        },
+        {
+          "id": "HO12",
+          "lang": "hi",
+          "query": "मेरी छोटी बेटी के भविष्य के लिए सरकार की बचत खाता योजना कौन सी है",
+          "expected": [
+            "IN_SUKANYA"
+          ],
+          "top5_predicted": [
+            "KA_SHAKTI",
+            "IN_STANDUP_INDIA",
+            "IN_PM_SVANIDHI",
+            "IN_PMAY_GRAMIN",
+            "TS_RYTHU_BIMA"
+          ]
+        }
+      ]
+    }
+  }
+}

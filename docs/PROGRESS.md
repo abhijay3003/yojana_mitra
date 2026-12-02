@@ -10,11 +10,11 @@
 | :---: | :--- | :---: | :--- |
 | **P0** | Foundation, Docker, `.env.example`, pre-commit, CI skeleton, DPDP PII Masker (`/privacy/pii_masker.py`), MLflow + Langfuse init, `/docs/DATA_LICENSE.md` | **PASS** | `30 / 30` PII masker tests passed (`test_pii_masker.py`); zero Aadhaar stored |
 | **P1** | Data pipeline (`scraper.py` w/ robots.txt + 1 req/s, `pib_rss.py`, `datagov.py`, `cleaner.py`, `diff_log.py`, `translate.py`, `indexer.py`, `scheduler.py`) + `/data/cached_schemes.json` | **PASS** (Day-1) | `113` valid schemes across Central, TS, AP, KA, TN (`>= 100` Day-1 gate); diff log verified (`added=2, changed=1, removed=0`); `5 / 5` pipeline tests passed. *Scale to 500+ in HUMAN TODO.* |
-| **P2** | Gold dataset (`/data/gold/*.jsonl`: 100 Qs × 5 langs, 50 profiles, 40 multi-hop, 50 Telugu utterances, 100 scam/real, `verify.csv` 20% slice, `LABELING_GUIDE.md`) + baselines | **PASS** | All 7 gold artifacts generated reproducibly (`seed=42`); baseline ablation metrics recorded |
-| **P3** | Deterministic 10-field JSON-logic Rule Engine (`/rules/engine.py`), Counterfactual Solver (`counterfactual.py`), F1 Benefit Stack Optimizer (`optimizer.py`), F7 Rejection Risk Predictor (`rejection_predictor.py`) | **PASS** | `42 / 42` rule tests passed; `100.0%` verdict accuracy; `100.0%` counterfactual correctness; `+207.65%` avg stack gain |
-| **P4** | Hybrid Retrieval Stack (`bm25.py`, `bge_m3.py`, `colbert.py`, `rrf.py`, `reranker.py`, `hybrid.py`) with metadata filters (state, category, language) | **PASS** | `Hit@5 = 100.0%` (gate `>= 92%`), `MRR = 0.9817` (full) / `0.9950` (RRF); initial failure (`87.0%`) fixed by adding native KA/TN script indexing |
-| **P5** | NetworkX GraphRAG (`schema.py`, `builder.py`, `graph_retriever.py`) with 6 node types & 5 typed edge types | **PASS** | `100.0%` multi-hop accuracy on 40 gold questions (gate `>= 80%`) vs `65.0%` vanilla BM25 RAG (`+35.0` pts) |
-| **P6** | LangGraph-style Multi-Agent Pipeline (`router.py`, `scam_checker.py`, `graph.py`) with PII-masked state, CRAG/Self-RAG verifier (max 2 retries), Langfuse spans | **PASS** | `Intent Macro F1 = 0.9173` (gate `>= 0.90`), `Faithfulness = 1.00`, `p95 = 0.1104 s` (`110.42 ms`, gate `< 8 s`) |
+| **P2** | Gold dataset (`/data/gold/*.jsonl`: 100 Qs × 5 langs, 50 profiles, 40 multi-hop, 50 Telugu utterances, 100 scam/real, `verify.csv` 59-row audit queue = 17.4% of 340 / 20.3% of 290 non-audio, all `PENDING`, `LABELING_GUIDE.md`) + baselines | **PASS** | All 7 gold artifacts generated reproducibly (`seed=42`); independent hand-labelled suite added in `eval/independent_eval.py` |
+| **P3** | Deterministic 10-field JSON-logic Rule Engine (`/rules/engine.py` w/ `any_of`), Counterfactual Solver (`counterfactual.py`), F1 Benefit Stack Optimizer (`optimizer.py`), F7 Rejection Risk Predictor (`rejection_predictor.py`) | **PASS** | `42 / 42` rule tests passed; `40 / 40 (100.0%)` independent hand-labelled verdict accuracy (up from 39/40 after `IN_STANDUP_INDIA` `any_of` fix); `100.0%` counterfactual correctness; `+207.65%` avg stack gain |
+| **P4** | CPU Hybrid Retrieval Stack (`ConceptVectorCharNgramEncoder` + optional CPU `multilingual-e5-small`, `TokenDiceMaxSimRetriever`, `RRF`, `HeuristicReranker`) with metadata filters | **PASS** | Independent zero-scheme-name Hit@5 = `95.52% (64/67)`, MRR = `0.8843` (`96.67%` / `0.9056` blind Held-out 30; Primary 37 MRR improved `0.6288 -> 0.8671`); in-distribution Hit@5 = `100.0%` |
+| **P5** | Typed GraphRAG (`schema.py`, `builder.py`, `graph_retriever.py`) with 6 node types & 5 typed edge types | **PASS** | `100.0%` multi-hop accuracy on 40 self-labelled questions (gate `>= 80%`) vs `65.0%` vanilla BM25 RAG (`+35.0` pts) |
+| **P6** | Stateful Multi-Agent Pipeline (`router.py`, `scam_checker.py`, `graph.py`) with PII-masked state, CRAG/Self-RAG verifier (max 2 retries), Langfuse spans | **PASS** | `Intent Macro F1 = 0.9173` (gate `>= 0.90`), `Faithfulness = 1.00` (template-grounded), `p95 = 0.0256 s` (`25.6 ms`, gate `< 8 s`) |
 | **P7** | 6 Kaggle/Colab T4 `.ipynb` Training Notebooks (`/notebooks/N1..N6`) + 6 Model Cards (`/docs/model_cards/N1..N6.md`) | **CODE READY** (GPU `MISSED`) | All 6 notebooks & model cards validated; execution on Kaggle T4 GPU listed in `HUMAN TODO` |
 | **P8** | Speech ASR/TTS adapters & Multilingual IVR Voice-Tree Simulator (`/speech/asr.py`, `/speech/ivr.py`) | **CODE READY** (Real Audio `MISSED`) | Fixture WER `2.68%`; 50 real citizen Telugu recordings listed in `HUMAN TODO` |
 | **P9** | Ephemeral Document OCR & Autofill (`/ocr/doc_scan.py`), Fieldworker Offline Queue (`/app/fieldworker.py`), FastAPI (`/app/api.py`), Streamlit (`/app/ui.py`) | **PASS** | `100.0%` OCR field accuracy, immediate buffer/file deletion verified, `9 / 9` E2E integration tests passed |
@@ -43,13 +43,10 @@
 1. **Run Kaggle/Colab T4 Training Notebooks (Seed = 42):**
    - Upload `/notebooks/N1_embedder_ft.ipynb` through `N6_qlora_dpo.ipynb` to Kaggle (Accelerator: GPU T4 x2) and run end-to-end.
    - Export resulting checkpoints/LoRA adapters to Hugging Face (`HF_TOKEN`) and update `/docs/model_cards/N1..N6.md` with measured GPU metrics.
-2. **Configure Production Environment Secrets (`.env`, never commit):**
-   - `GEMINI_API_KEY` (already supported server-side via AI Studio Secrets for live multilingual explanation synthesis).
-   - `DATA_GOV_IN_API_KEY` to expand `/data/cached_schemes.json` from `113` to `500+` schemes via `python3 -m pipeline.scheduler`.
-   - `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `MLFLOW_TRACKING_URI` for cloud observability.
-   - `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` (WhatsApp webhook) and `EXOTEL_API_KEY` / `BHASHINI_API_KEY` (live Telugu/Hindi IVR voice gateway).
-3. **Human Verification of Gold Slice (`/data/gold/verify.csv`):**
-   - Have a domain reviewer verify the 59-row 20% audit slice following `/data/gold/LABELING_GUIDE.md`.
+2. **Environment Configuration (Single Key Only):**
+   - `GEMINI_API_KEY` is the **only** API key required (automatically injected server-side via AI Studio Secrets for multilingual explanations, certificate image OCR, and audio transcription fallback). No Twilio, Exotel, Bhashini, Langfuse, or other third-party keys are required.
+3. **Human Verification of Gold Audit Queue (`/data/gold/verify.csv`):**
+   - Have a domain reviewer verify the 59-row audit queue (`17.4%` of 340 total items / `20.3%` of 290 non-audio items; all 59 currently `PENDING`) following `/data/gold/LABELING_GUIDE.md`.
 4. **Collect 50 Real Telugu Citizen Voice Recordings:**
    - Record 50 consented rural/urban Telugu queries (matching `/data/gold/telugu_utterances_50.jsonl`) and measure real-audio WER (`target <= 20%`).
 5. **Run Post-Launch Logging & SUS Usability Study (`n = 10`):**

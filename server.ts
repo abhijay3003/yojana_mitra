@@ -20,7 +20,7 @@ import {
   routeQuery,
   runGraphQuery,
 } from './src/lib/engine.ts';
-import type { CitizenProfile, EvalReport, Scheme, TraceSpan } from './src/lib/types.ts';
+import type { CitizenProfile, EvalReport, IndependentEvalReport, Scheme, TraceSpan } from './src/lib/types.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,6 +29,7 @@ const DATA_DIR = path.resolve(__dirname, 'data');
 const SCHEMES_PATH = path.join(DATA_DIR, 'cached_schemes.json');
 const DIFF_LOG_PATH = path.join(DATA_DIR, 'processed', 'diff_log.json');
 const EVAL_REPORT_PATH = path.join(DATA_DIR, 'processed', 'eval_report.json');
+const INDEPENDENT_EVAL_PATH = path.join(DATA_DIR, 'processed', 'independent_eval.json');
 const FEEDBACK_LOG_PATH = path.join(DATA_DIR, 'processed', 'feedback_log.jsonl');
 
 function loadJsonSafe<T>(filePath: string, fallback: T): T {
@@ -78,6 +79,7 @@ async function createApp() {
       removed: [],
     });
     const evalReport = loadJsonSafe<EvalReport | null>(EVAL_REPORT_PATH, null);
+    const independentEval = loadJsonSafe<IndependentEvalReport | null>(INDEPENDENT_EVAL_PATH, null);
 
     let feedbackCount = 0;
     let positiveCount = 0;
@@ -97,6 +99,8 @@ async function createApp() {
       schemes,
       diffLog,
       evalReport,
+      independentEval,
+      geminiConfigured: Boolean(getGeminiClient()),
       feedbackSummary: { total: feedbackCount, positive: positiveCount, negative: feedbackCount - positiveCount },
       disclaimer: DISCLAIMER,
     });
@@ -730,7 +734,7 @@ ${JSON.stringify(groundedContext, null, 2)}`;
     });
   }
 
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Yojana Mitra server listening on http://0.0.0.0:${PORT} (${schemes.length} cached schemes)`);
   });

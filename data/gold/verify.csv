@@ -1,4 +1,4 @@
-dataset,item_id,lang,text,auto_label,human_verified,reviewer_notes
+dataset,item_id,lang,text,auto_label,review_status,reviewer_notes
 questions_100,Q005,en,Details of Telangana Rythu Bima 5 lakh farmer life insurance,TS_RYTHU_BIMA,PENDING,
 questions_100,Q010,en,Rajiv Aarogyasri 10 lakh cashless health cover Telangana,TS_AROGYASRI,PENDING,
 questions_100,Q015,en,PMAY Gramin rural pucca house construction grant eligibility,IN_PMAY_GRAMIN,PENDING,

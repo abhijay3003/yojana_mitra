@@ -5,27 +5,31 @@
     "ablations": [
       {
         "layer": "bm25",
+        "mode_key": "bm25",
         "hit_at_5": 100.0,
         "mrr": 0.9933,
         "avg_latency_ms": 0.18
       },
       {
-        "layer": "bge_m3",
+        "layer": "concept_vector+char_ngram",
+        "mode_key": "bge_m3",
         "hit_at_5": 100.0,
-        "mrr": 0.99,
-        "avg_latency_ms": 3.04
+        "mrr": 0.9467,
+        "avg_latency_ms": 3.02
       },
       {
-        "layer": "rrf",
+        "layer": "rrf (bm25+concept_vec+dice_maxsim)",
+        "mode_key": "rrf",
         "hit_at_5": 100.0,
-        "mrr": 0.995,
-        "avg_latency_ms": 119.61
+        "mrr": 1.0,
+        "avg_latency_ms": 21.77
       },
       {
-        "layer": "full",
+        "layer": "full (rrf+heuristic_reranker)",
+        "mode_key": "full",
         "hit_at_5": 100.0,
-        "mrr": 0.9817,
-        "avg_latency_ms": 116.3
+        "mrr": 1.0,
+        "avg_latency_ms": 22.12
       }
     ],
     "by_language_hit5": {
@@ -44,7 +48,7 @@
   "rules": {
     "verdict_acc": 100.0,
     "counterfactual_acc": 100.0,
-    "avg_stack_gain_pct": 207.65,
+    "avg_stack_gain_pct": 206.16,
     "by_category_acc": {
       "EWS": 100.0,
       "GEN": 100.0,
@@ -62,9 +66,9 @@
     "intent_macro_f1": 0.9173
   },
   "e2e_agents": {
-    "p50_ms": 91.25,
-    "p95_ms": 110.42,
-    "p95_sec": 0.1104,
+    "p50_ms": 18.67,
+    "p95_ms": 34.32,
+    "p95_sec": 0.0343,
     "faithfulness": 1.0
   },
   "ocr_accuracy_pct": 100.0,
@@ -103,11 +107,11 @@
   },
   "targets": [
     {
-      "metric": "Retrieval Hit@5 (Hybrid+Rerank)",
+      "metric": "Retrieval Hit@5 (In-Distribution)",
       "target": ">= 92%",
       "measured": "100.0%",
       "status": "PASS",
-      "notes": "Evaluated on 100 5-language gold queries (BM25 baseline: 100.0%)."
+      "notes": "Self-labelled 100 queries containing scheme names (BM25: 100.0%). See independent zero-scheme-name suite: 95.52% (64/67), MRR 0.8843."
     },
     {
       "metric": "Fine-Tuned Embedder Gain (N1)",
@@ -121,14 +125,14 @@
       "target": ">= 80%",
       "measured": "100.0%",
       "status": "PASS",
-      "notes": "Vanilla BM25 RAG baseline: 65.0% (+35.0 pts gain)."
+      "notes": "Self-labelled 40 multi-hop queries; Vanilla BM25 RAG baseline: 65.0% (+35.0 pts gain)."
     },
     {
       "metric": "Deterministic Verdict Accuracy",
       "target": ">= 95%",
       "measured": "100.0%",
       "status": "PASS",
-      "notes": "100% deterministic JSON-logic rule engine on 50 gold profiles."
+      "notes": "Caveat: profiles_50 was labelled by rules.engine itself (43/50 NOT_ELIGIBLE). Independent hand-labelled suite (40 balanced cases): 40/40 (100.0%)."
     },
     {
       "metric": "Counterfactual Correctness",
@@ -142,7 +146,7 @@
       "target": ">= 0.90",
       "measured": "1.0",
       "status": "PASS",
-      "notes": "Measured across 20 end-to-end LangGraph gold queries."
+      "notes": "Caveat: Checked against the exact grounded facts injected into the deterministic template (not an external LLM-as-judge over free-form text)."
     },
     {
       "metric": "QLoRA + DPO Win Rate (N6)",
@@ -170,35 +174,35 @@
       "target": ">= 0.90",
       "measured": "0.9173",
       "status": "PASS",
-      "notes": "Deterministic multilingual router on 125 labeled queries; N4 DistilBERT notebook ready."
+      "notes": "Deterministic multilingual router on 125 synthetic queries; N4 DistilBERT notebook ready."
     },
     {
       "metric": "Scam Detector F1",
       "target": ">= 0.92",
       "measured": "1.0",
       "status": "PASS",
-      "notes": "Evaluated on 100 gold messages (50 scam / 50 official); N5 notebook ready."
+      "notes": "Caveat: Tested on 100 author-written synthetic messages (50 scam / 50 official), not live SMS/WhatsApp forwards."
     },
     {
       "metric": "Document OCR Field Accuracy",
       "target": ">= 90%",
       "measured": "100.0%",
       "status": "PASS",
-      "notes": "Structured extraction + zero-Aadhaar redaction verified on multilingual docs."
+      "notes": "Structured regex extraction on 5 clean text fixtures (not noisy camera photos); zero-Aadhaar redaction verified."
     },
     {
       "metric": "End-to-End Latency p95",
       "target": "< 8.0 s",
-      "measured": "0.1104 s (110.42 ms)",
+      "measured": "0.0343 s (34.32 ms)",
       "status": "PASS",
-      "notes": "p50 = 91.25 ms over 20 end-to-end runs."
+      "notes": "p50 = 18.67 ms over 20 CPU deterministic runs (excludes external LLM API latency)."
     },
     {
       "metric": "Cached Welfare Schemes Count",
       "target": ">= 500 (Day-1 >= 100)",
       "measured": "113 cached",
       "status": "MISSED",
-      "notes": "Cause: Day-1 offline cache holds 113 verified schemes (P1 gate >=100 PASSED). Fix: Run live scraper/OGD sync with DATA_GOV_IN_API_KEY to scale to 500+."
+      "notes": "Cause: Day-1 offline cache holds 113 schemes (P1 gate >=100 PASSED). Fix: Run live scraper/OGD sync with DATA_GOV_IN_API_KEY to scale to 500+."
     },
     {
       "metric": "Real User Queries Logged",

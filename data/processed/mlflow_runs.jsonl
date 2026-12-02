@@ -14,3 +14,43 @@
 {"timestamp": "2026-11-25T03:06:19.354581+00:00", "run_name": "p3_rules_counterfactuals", "params": {"n_profiles": 50}, "metrics": {"verdict_acc": 100.0, "counterfactual_acc": 100.0, "avg_stack_gain_pct": 207.65}, "tags": {}}
 {"timestamp": "2026-11-25T03:06:19.359664+00:00", "run_name": "p6_intent_and_scam", "params": {"n_scam": 100}, "metrics": {"scam_f1": 1.0, "intent_macro_f1": 0.9173}, "tags": {}}
 {"timestamp": "2026-11-25T03:06:21.199009+00:00", "run_name": "p6_e2e_agents", "params": {"n_queries": 20}, "metrics": {"p50_ms": 91.25, "p95_ms": 110.42, "faithfulness": 1.0}, "tags": {}}
+{"timestamp": "2026-11-26T05:12:35.465938+00:00", "run_name": "retrieval_bm25", "params": {"mode": "bm25", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9933, "avg_latency_ms": 0.17}, "tags": {}}
+{"timestamp": "2026-11-26T05:12:35.844008+00:00", "run_name": "retrieval_bge_m3", "params": {"mode": "bge_m3", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9467, "avg_latency_ms": 3.77}, "tags": {}}
+{"timestamp": "2026-11-26T05:12:38.251774+00:00", "run_name": "retrieval_rrf", "params": {"mode": "rrf", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 24.07}, "tags": {}}
+{"timestamp": "2026-11-26T05:12:40.543571+00:00", "run_name": "retrieval_full", "params": {"mode": "full", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.975, "avg_latency_ms": 22.91}, "tags": {}}
+{"timestamp": "2026-11-26T05:12:40.688107+00:00", "run_name": "p5_graphrag_multihop", "params": {"n_questions": 40}, "metrics": {"graphrag_acc": 100.0, "vanilla_bm25_acc": 65.0}, "tags": {}}
+{"timestamp": "2026-11-26T05:12:40.799941+00:00", "run_name": "p3_rules_counterfactuals", "params": {"n_profiles": 50}, "metrics": {"verdict_acc": 100.0, "counterfactual_acc": 100.0, "avg_stack_gain_pct": 206.16}, "tags": {}}
+{"timestamp": "2026-11-26T05:12:40.805756+00:00", "run_name": "p6_intent_and_scam", "params": {"n_scam": 100}, "metrics": {"scam_f1": 1.0, "intent_macro_f1": 0.9173}, "tags": {}}
+{"timestamp": "2026-11-26T05:12:41.429171+00:00", "run_name": "p6_e2e_agents", "params": {"n_queries": 20}, "metrics": {"p50_ms": 23.96, "p95_ms": 43.15, "faithfulness": 1.0}, "tags": {}}
+{"timestamp": "2026-11-26T05:13:29.642217+00:00", "run_name": "retrieval_bm25", "params": {"mode": "bm25", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9933, "avg_latency_ms": 0.2}, "tags": {}}
+{"timestamp": "2026-11-26T05:13:30.012552+00:00", "run_name": "retrieval_bge_m3", "params": {"mode": "bge_m3", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9467, "avg_latency_ms": 3.69}, "tags": {}}
+{"timestamp": "2026-11-26T05:13:32.525810+00:00", "run_name": "retrieval_rrf", "params": {"mode": "rrf", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 25.13}, "tags": {}}
+{"timestamp": "2026-11-26T05:13:34.876897+00:00", "run_name": "retrieval_full", "params": {"mode": "full", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 23.51}, "tags": {}}
+{"timestamp": "2026-11-26T05:13:34.978540+00:00", "run_name": "p5_graphrag_multihop", "params": {"n_questions": 40}, "metrics": {"graphrag_acc": 100.0, "vanilla_bm25_acc": 65.0}, "tags": {}}
+{"timestamp": "2026-11-26T05:13:35.052588+00:00", "run_name": "p3_rules_counterfactuals", "params": {"n_profiles": 50}, "metrics": {"verdict_acc": 100.0, "counterfactual_acc": 100.0, "avg_stack_gain_pct": 206.16}, "tags": {}}
+{"timestamp": "2026-11-26T05:13:35.059503+00:00", "run_name": "p6_intent_and_scam", "params": {"n_scam": 100}, "metrics": {"scam_f1": 1.0, "intent_macro_f1": 0.9173}, "tags": {}}
+{"timestamp": "2026-11-26T05:13:35.568822+00:00", "run_name": "p6_e2e_agents", "params": {"n_queries": 20}, "metrics": {"p50_ms": 20.79, "p95_ms": 25.95, "faithfulness": 1.0}, "tags": {}}
+{"timestamp": "2026-11-26T05:14:22.058194+00:00", "run_name": "retrieval_bm25", "params": {"mode": "bm25", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9933, "avg_latency_ms": 0.22}, "tags": {}}
+{"timestamp": "2026-11-26T05:14:22.411869+00:00", "run_name": "retrieval_bge_m3", "params": {"mode": "bge_m3", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9467, "avg_latency_ms": 3.52}, "tags": {}}
+{"timestamp": "2026-11-26T05:14:24.810083+00:00", "run_name": "retrieval_rrf", "params": {"mode": "rrf", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 23.98}, "tags": {}}
+{"timestamp": "2026-11-26T05:14:27.045147+00:00", "run_name": "retrieval_full", "params": {"mode": "full", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 22.35}, "tags": {}}
+{"timestamp": "2026-11-26T05:14:27.151949+00:00", "run_name": "p5_graphrag_multihop", "params": {"n_questions": 40}, "metrics": {"graphrag_acc": 100.0, "vanilla_bm25_acc": 65.0}, "tags": {}}
+{"timestamp": "2026-11-26T05:14:27.211226+00:00", "run_name": "p3_rules_counterfactuals", "params": {"n_profiles": 50}, "metrics": {"verdict_acc": 100.0, "counterfactual_acc": 100.0, "avg_stack_gain_pct": 206.16}, "tags": {}}
+{"timestamp": "2026-11-26T05:14:27.216529+00:00", "run_name": "p6_intent_and_scam", "params": {"n_scam": 100}, "metrics": {"scam_f1": 1.0, "intent_macro_f1": 0.9173}, "tags": {}}
+{"timestamp": "2026-11-26T05:14:27.710417+00:00", "run_name": "p6_e2e_agents", "params": {"n_queries": 20}, "metrics": {"p50_ms": 19.97, "p95_ms": 25.6, "faithfulness": 1.0}, "tags": {}}
+{"timestamp": "2026-11-26T05:18:58.888940+00:00", "run_name": "retrieval_bm25", "params": {"mode": "bm25", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9933, "avg_latency_ms": 0.92}, "tags": {}}
+{"timestamp": "2026-11-26T05:19:00.039941+00:00", "run_name": "retrieval_bge_m3", "params": {"mode": "bge_m3", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9467, "avg_latency_ms": 11.46}, "tags": {}}
+{"timestamp": "2026-11-26T05:19:02.729596+00:00", "run_name": "retrieval_rrf", "params": {"mode": "rrf", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 26.89}, "tags": {}}
+{"timestamp": "2026-11-26T05:19:04.911755+00:00", "run_name": "retrieval_full", "params": {"mode": "full", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 21.82}, "tags": {}}
+{"timestamp": "2026-11-26T05:19:05.008990+00:00", "run_name": "p5_graphrag_multihop", "params": {"n_questions": 40}, "metrics": {"graphrag_acc": 100.0, "vanilla_bm25_acc": 65.0}, "tags": {}}
+{"timestamp": "2026-11-26T05:19:05.065769+00:00", "run_name": "p3_rules_counterfactuals", "params": {"n_profiles": 50}, "metrics": {"verdict_acc": 100.0, "counterfactual_acc": 100.0, "avg_stack_gain_pct": 206.16}, "tags": {}}
+{"timestamp": "2026-11-26T05:19:05.071372+00:00", "run_name": "p6_intent_and_scam", "params": {"n_scam": 100}, "metrics": {"scam_f1": 1.0, "intent_macro_f1": 0.9173}, "tags": {}}
+{"timestamp": "2026-11-26T05:19:05.534448+00:00", "run_name": "p6_e2e_agents", "params": {"n_queries": 20}, "metrics": {"p50_ms": 18.79, "p95_ms": 21.97, "faithfulness": 1.0}, "tags": {}}
+{"timestamp": "2026-12-01T19:18:44.619909+00:00", "run_name": "retrieval_bm25", "params": {"mode": "bm25", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9933, "avg_latency_ms": 0.18}, "tags": {}}
+{"timestamp": "2026-12-01T19:18:44.922082+00:00", "run_name": "retrieval_bge_m3", "params": {"mode": "bge_m3", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9467, "avg_latency_ms": 3.02}, "tags": {}}
+{"timestamp": "2026-12-01T19:18:47.099926+00:00", "run_name": "retrieval_rrf", "params": {"mode": "rrf", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 21.77}, "tags": {}}
+{"timestamp": "2026-12-01T19:18:49.312767+00:00", "run_name": "retrieval_full", "params": {"mode": "full", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 22.12}, "tags": {}}
+{"timestamp": "2026-12-01T19:18:49.415700+00:00", "run_name": "p5_graphrag_multihop", "params": {"n_questions": 40}, "metrics": {"graphrag_acc": 100.0, "vanilla_bm25_acc": 65.0}, "tags": {}}
+{"timestamp": "2026-12-01T19:18:49.476170+00:00", "run_name": "p3_rules_counterfactuals", "params": {"n_profiles": 50}, "metrics": {"verdict_acc": 100.0, "counterfactual_acc": 100.0, "avg_stack_gain_pct": 206.16}, "tags": {}}
+{"timestamp": "2026-12-01T19:18:49.481932+00:00", "run_name": "p6_intent_and_scam", "params": {"n_scam": 100}, "metrics": {"scam_f1": 1.0, "intent_macro_f1": 0.9173}, "tags": {}}
+{"timestamp": "2026-12-01T19:18:49.956962+00:00", "run_name": "p6_e2e_agents", "params": {"n_queries": 20}, "metrics": {"p50_ms": 18.67, "p95_ms": 34.32, "faithfulness": 1.0}, "tags": {}}

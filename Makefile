@@ -4,7 +4,7 @@ test:
 	python3 -m unittest discover -s tests -p "test_*.py" -v
 
 eval:
-	python3 eval/run_all_evals.py
+	python3 -m eval.run_all_evals
 
 run:
 	npm run dev

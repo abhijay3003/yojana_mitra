@@ -6,7 +6,7 @@ Generates:
 - /data/gold/multihop_40.jsonl (40 multi-hop GraphRAG questions)
 - /data/gold/telugu_utterances_50.jsonl (50 Telugu utterance transcripts for ASR/WER)
 - /data/gold/scam_messages_100.jsonl (50 scam + 50 legitimate messages)
-- /data/gold/verify.csv (20% human-verification sample)
+- /data/gold/verify.csv (59-row audit queue; all rows PENDING human review)
 - /data/gold/LABELING_GUIDE.md
 """
 
@@ -152,7 +152,7 @@ def build_questions_100(schemes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                     "expected_scheme_ids": [target_id],
                     "intent": intent,
                     "state_hint": by_id[target_id]["state"],
-                    "verified_human": (qid % 5 == 0),  # exact 20% slice
+                    "in_audit_sample": (qid % 5 == 0),  # queued for human review (PENDING)
                 }
             )
             qid += 1
@@ -189,7 +189,7 @@ def build_profiles_50(schemes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "target_scheme_id": "TS_RYTHU_BHAROSA",
             "expected_verdict": evaluate(demo_profile, by_id["TS_RYTHU_BHAROSA"])["verdict"],
             "counterfactual_target_id": "TS_AASARA_PENSION",
-            "verified_human": True,
+            "in_audit_sample": True,
         }
     )
 
@@ -218,7 +218,7 @@ def build_profiles_50(schemes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 "target_scheme_id": tid,
                 "expected_verdict": evaluate(prof, by_id[tid])["verdict"],
                 "counterfactual_target_id": cf_id,
-                "verified_human": (idx % 5 == 0),
+                "in_audit_sample": (idx % 5 == 0),
             }
         )
     return profiles
@@ -259,7 +259,7 @@ def build_multihop_40() -> List[Dict[str, Any]]:
                 "hop_type": hop_type,
                 "anchor": anchor,
                 "expected_scheme_ids": expected,
-                "verified_human": ((idx + 1) % 5 == 0),
+                "in_audit_sample": ((idx + 1) % 5 == 0),
             }
         )
     return rows
@@ -289,7 +289,7 @@ def build_telugu_utterances_50() -> List[Dict[str, Any]]:
                 "reference_transcript": ref,
                 "asr_hypothesis_sample": hyp,
                 "audio_status": "PENDING_HUMAN_RECORDING",
-                "verified_human": ((i + 1) % 5 == 0),
+                "in_audit_sample": ((i + 1) % 5 == 0),
             }
         )
     return rows
@@ -329,7 +329,7 @@ def build_scam_messages_100() -> List[Dict[str, Any]]:
                 "id": f"SCAM_{i + 1:03d}",
                 "text": scam_templates[i % len(scam_templates)],
                 "label": "SCAM",
-                "verified_human": ((i + 1) % 5 == 0),
+                "in_audit_sample": ((i + 1) % 5 == 0),
             }
         )
     for i in range(50):
@@ -338,7 +338,7 @@ def build_scam_messages_100() -> List[Dict[str, Any]]:
                 "id": f"REAL_{i + 1:03d}",
                 "text": real_templates[i % len(real_templates)],
                 "label": "LEGITIMATE",
-                "verified_human": ((i + 1) % 5 == 0),
+                "in_audit_sample": ((i + 1) % 5 == 0),
             }
         )
     return rows
@@ -365,39 +365,39 @@ def main() -> int:
     write_jsonl(GOLD_DIR / "telugu_utterances_50.jsonl", utterances)
     write_jsonl(GOLD_DIR / "scam_messages_100.jsonl", scams)
 
-    # Export exact 20% human-verification slice into verify.csv
+    # Export stratified audit sample queue into verify.csv (59 rows; all PENDING human review)
     verify_rows: List[Dict[str, str]] = []
     for row in questions:
-        if row["verified_human"]:
-            verify_rows.append({"dataset": "questions_100", "item_id": row["id"], "lang": row["lang"], "text": row["query"], "auto_label": row["expected_scheme_ids"][0], "human_verified": "PENDING", "reviewer_notes": ""})
+        if row["in_audit_sample"]:
+            verify_rows.append({"dataset": "questions_100", "item_id": row["id"], "lang": row["lang"], "text": row["query"], "auto_label": row["expected_scheme_ids"][0], "review_status": "PENDING", "reviewer_notes": ""})
     for row in profiles:
-        if row["verified_human"]:
-            verify_rows.append({"dataset": "profiles_50", "item_id": row["profile_id"], "lang": "en", "text": f"{row['profile']['state']} {row['profile']['category']} {row['profile']['occupation']} -> {row['target_scheme_id']}", "auto_label": row["expected_verdict"], "human_verified": "PENDING", "reviewer_notes": ""})
+        if row["in_audit_sample"]:
+            verify_rows.append({"dataset": "profiles_50", "item_id": row["profile_id"], "lang": "en", "text": f"{row['profile']['state']} {row['profile']['category']} {row['profile']['occupation']} -> {row['target_scheme_id']}", "auto_label": row["expected_verdict"], "review_status": "PENDING", "reviewer_notes": ""})
     for row in multihop:
-        if row["verified_human"]:
-            verify_rows.append({"dataset": "multihop_40", "item_id": row["id"], "lang": "en", "text": row["query"], "auto_label": ",".join(row["expected_scheme_ids"]), "human_verified": "PENDING", "reviewer_notes": ""})
+        if row["in_audit_sample"]:
+            verify_rows.append({"dataset": "multihop_40", "item_id": row["id"], "lang": "en", "text": row["query"], "auto_label": ",".join(row["expected_scheme_ids"]), "review_status": "PENDING", "reviewer_notes": ""})
     for row in scams:
-        if row["verified_human"]:
-            verify_rows.append({"dataset": "scam_messages_100", "item_id": row["id"], "lang": "en", "text": row["text"][:100], "auto_label": row["label"], "human_verified": "PENDING", "reviewer_notes": ""})
+        if row["in_audit_sample"]:
+            verify_rows.append({"dataset": "scam_messages_100", "item_id": row["id"], "lang": "en", "text": row["text"][:100], "auto_label": row["label"], "review_status": "PENDING", "reviewer_notes": ""})
 
     with (GOLD_DIR / "verify.csv").open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["dataset", "item_id", "lang", "text", "auto_label", "human_verified", "reviewer_notes"])
+        writer = csv.DictWriter(fh, fieldnames=["dataset", "item_id", "lang", "text", "auto_label", "review_status", "reviewer_notes"])
         writer.writeheader()
         writer.writerows(verify_rows)
 
-    guide = """# Yojana Mitra Gold Set Labeling & Human Verification Guide (P2)
+    guide = """# Yojana Mitra Gold Set Labeling & Audit Queue Guide (P2)
 
 ## Datasets Generated (SEED=42)
 1. `questions_100.jsonl`: 100 multilingual queries (20 each: English, Telugu, Hindi, Kannada, Tamil) mapped to canonical `scheme_id` and `intent`.
-2. `profiles_50.jsonl`: 50 diverse Indian citizen profiles balanced across states, SC/ST/OBC/GEN/EWS, and gender with deterministic verdict labels.
+2. `profiles_50.jsonl`: 50 synthetic Indian citizen profiles whose `expected_verdict` labels were generated by `rules.engine.evaluate` (43/50 are `NOT_ELIGIBLE` — use `eval/independent_eval.py` for non-circular hand-labelled evaluation).
 3. `multihop_40.jsonl`: 40 multi-hop GraphRAG questions spanning `supersedes`, `complementary_to`, `mutually_exclusive_with`, and `requires_document`.
-4. `telugu_utterances_50.jsonl`: 50 spoken-style Telugu farmer/welfare transcripts for IndicWhisper/IndicConformer WER evaluation.
-5. `scam_messages_100.jsonl`: 50 realistic Indian welfare scams + 50 legitimate `.gov.in` notices.
+4. `telugu_utterances_50.jsonl`: 50 spoken-style Telugu farmer/welfare transcripts (`PENDING_HUMAN_RECORDING`).
+5. `scam_messages_100.jsonl`: 50 synthetic scam messages + 50 legitimate `.gov.in` notices.
 
-## 20% Human Verification Protocol (`verify.csv`)
-- Open `data/gold/verify.csv` (68 stratified rows = 20% of questions, profiles, multi-hop, and scams).
-- Cross-check each `auto_label` against the official `.gov.in` notification.
-- Mark `human_verified` as `APPROVED` or `CORRECTED` and add justification in `reviewer_notes`.
+## Human Audit Queue (`verify.csv`)
+- `in_audit_sample: true` only marks rows queued for future human review; **0 rows have been reviewed by a human yet** (all 59 rows in `data/gold/verify.csv` are `PENDING`).
+- Note on sample size: `verify.csv` contains 59 rows across the 290 non-audio items (`20.3%` of 290, or `17.4%` of all 340 items; 20% of 340 would be 68 rows because `telugu_utterances_50` is not included in `verify.csv`).
+- Cross-check each `auto_label` against the official `.gov.in` notification and update `review_status` from `PENDING` to `APPROVED` or `CORRECTED`.
 """
     (GOLD_DIR / "LABELING_GUIDE.md").write_text(guide, encoding="utf-8")
     print(

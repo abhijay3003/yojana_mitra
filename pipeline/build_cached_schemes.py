@@ -658,7 +658,19 @@ def build_core_schemes() -> List[Dict[str, Any]]:
             "All India; Age >= 18; Category SC or ST (or Female entrepreneur); Occupation Self-Employed / Farmer / Artisan / Unemployed.",
             [
                 {"field": "age", "op": ">=", "value": 18, "label": "Age >= 18 years"},
-                {"field": "category", "op": "in", "value": ["SC", "ST"], "label": "SC or ST entrepreneur"},
+                {
+                    "any_of": [
+                        {"field": "category", "op": "in", "value": ["SC", "ST"], "label": "SC or ST entrepreneur"},
+                        {"field": "gender", "op": "==", "value": "Female", "label": "Female entrepreneur"},
+                    ],
+                    "label": "SC/ST or Female entrepreneur",
+                },
+                {
+                    "field": "occupation",
+                    "op": "in",
+                    "value": ["Self-Employed", "Farmer", "Artisan", "Unemployed"],
+                    "label": "Non-salaried / aspiring entrepreneur",
+                },
             ],
             ["Aadhaar Card", "PAN Card", "SC/ST Caste Certificate", "Business Project Report", "Bank Account Passbook (Aadhaar-seeded)"],
             "https://www.standupmitra.in",
