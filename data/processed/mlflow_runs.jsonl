@@ -54,3 +54,11 @@
 {"timestamp": "2026-12-01T19:18:49.476170+00:00", "run_name": "p3_rules_counterfactuals", "params": {"n_profiles": 50}, "metrics": {"verdict_acc": 100.0, "counterfactual_acc": 100.0, "avg_stack_gain_pct": 206.16}, "tags": {}}
 {"timestamp": "2026-12-01T19:18:49.481932+00:00", "run_name": "p6_intent_and_scam", "params": {"n_scam": 100}, "metrics": {"scam_f1": 1.0, "intent_macro_f1": 0.9173}, "tags": {}}
 {"timestamp": "2026-12-01T19:18:49.956962+00:00", "run_name": "p6_e2e_agents", "params": {"n_queries": 20}, "metrics": {"p50_ms": 18.67, "p95_ms": 34.32, "faithfulness": 1.0}, "tags": {}}
+{"timestamp": "2026-12-02T03:09:15.703936+00:00", "run_name": "retrieval_bm25", "params": {"mode": "bm25", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9933, "avg_latency_ms": 0.18}, "tags": {}}
+{"timestamp": "2026-12-02T03:09:16.014841+00:00", "run_name": "retrieval_bge_m3", "params": {"mode": "bge_m3", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 0.9467, "avg_latency_ms": 3.1}, "tags": {}}
+{"timestamp": "2026-12-02T03:09:18.489565+00:00", "run_name": "retrieval_rrf", "params": {"mode": "rrf", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 24.74}, "tags": {}}
+{"timestamp": "2026-12-02T03:09:21.252854+00:00", "run_name": "retrieval_full", "params": {"mode": "full", "n_queries": 100}, "metrics": {"hit_at_5": 100.0, "mrr": 1.0, "avg_latency_ms": 27.63}, "tags": {}}
+{"timestamp": "2026-12-02T03:09:21.379522+00:00", "run_name": "p5_graphrag_multihop", "params": {"n_questions": 40}, "metrics": {"graphrag_acc": 100.0, "vanilla_bm25_acc": 65.0}, "tags": {}}
+{"timestamp": "2026-12-02T03:09:21.462777+00:00", "run_name": "p3_rules_counterfactuals", "params": {"n_profiles": 50}, "metrics": {"verdict_acc": 100.0, "counterfactual_acc": 100.0, "avg_stack_gain_pct": 206.16}, "tags": {}}
+{"timestamp": "2026-12-02T03:09:21.468288+00:00", "run_name": "p6_intent_and_scam", "params": {"n_scam": 100}, "metrics": {"scam_f1": 1.0, "intent_macro_f1": 0.9173}, "tags": {}}
+{"timestamp": "2026-12-02T03:09:22.164182+00:00", "run_name": "p6_e2e_agents", "params": {"n_queries": 20}, "metrics": {"p50_ms": 28.24, "p95_ms": 39.38, "faithfulness": 1.0}, "tags": {}}

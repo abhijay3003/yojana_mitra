@@ -15,21 +15,21 @@
         "mode_key": "bge_m3",
         "hit_at_5": 100.0,
         "mrr": 0.9467,
-        "avg_latency_ms": 3.02
+        "avg_latency_ms": 3.1
       },
       {
         "layer": "rrf (bm25+concept_vec+dice_maxsim)",
         "mode_key": "rrf",
         "hit_at_5": 100.0,
         "mrr": 1.0,
-        "avg_latency_ms": 21.77
+        "avg_latency_ms": 24.74
       },
       {
         "layer": "full (rrf+heuristic_reranker)",
         "mode_key": "full",
         "hit_at_5": 100.0,
         "mrr": 1.0,
-        "avg_latency_ms": 22.12
+        "avg_latency_ms": 27.63
       }
     ],
     "by_language_hit5": {
@@ -66,9 +66,9 @@
     "intent_macro_f1": 0.9173
   },
   "e2e_agents": {
-    "p50_ms": 18.67,
-    "p95_ms": 34.32,
-    "p95_sec": 0.0343,
+    "p50_ms": 28.24,
+    "p95_ms": 39.38,
+    "p95_sec": 0.0394,
     "faithfulness": 1.0
   },
   "ocr_accuracy_pct": 100.0,
@@ -193,9 +193,9 @@
     {
       "metric": "End-to-End Latency p95",
       "target": "< 8.0 s",
-      "measured": "0.0343 s (34.32 ms)",
+      "measured": "0.0394 s (39.38 ms)",
       "status": "PASS",
-      "notes": "p50 = 18.67 ms over 20 CPU deterministic runs (excludes external LLM API latency)."
+      "notes": "p50 = 28.24 ms over 20 CPU deterministic runs (excludes external LLM API latency)."
     },
     {
       "metric": "Cached Welfare Schemes Count",
